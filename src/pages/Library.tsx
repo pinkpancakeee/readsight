@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { GENRES, PASSAGES, passageById, wordCount, type Genre } from '../data/passages';
+import { genreLabel } from '../lib/guidance';
+import { speak, stopSpeaking } from '../lib/speech';
+import { store } from '../lib/store';
+import type { Grade } from '../lib/benchmarks';
+import { useStore } from './useStore';
+
+const GRADES = [1, 2, 3, 4, 5] as const;
+
+/** Browse every passage by grade and genre. Filters live in the URL so links can be shared. */
+export function Library() {
+  const [params, setParams] = useSearchParams();
+  const grade = params.get('grade') ? Number(params.get('grade')) : undefined;
+  const genre = (params.get('genre') as Genre | null) ?? undefined;
+  const q = params.get('q') ?? '';
+
+  function set(key: string, value?: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value); else next.delete(key);
+    setParams(next, { replace: true });
+  }
+
+  const list = PASSAGES.filter((p) => (!grade || p.grade === grade) && (!genre || p.genre === genre) && (!q || p.title.toLowerCase().includes(q.toLowerCase())));
+
+  return (
+    <div className="wrap grid">
+      <div>
+        <h1>Passage library</h1>
+        <p className="muted">{PASSAGES.length} original passages for grades 1 to 5. Each has key ideas and two questions so Readsight can check understanding, not just speed.</p>
+      </div>
+      <div className="card grid" style={{ gap: 12 }}>
+        <div className="row">
+          <strong style={{ width: 70 }}>Grade</strong>
+          <button className={`filter ${!grade ? 'on' : ''}`} onClick={() => set('grade')}>All</button>
+          {GRADES.map((g) => <button key={g} className={`filter ${grade === g ? 'on' : ''}`} onClick={() => set('grade', String(g))}>Grade {g}</button>)}
+        </div>
+        <div className="row">
+          <strong style={{ width: 70 }}>Genre</strong>
+          <button className={`filter ${!genre ? 'on' : ''}`} onClick={() => set('genre')}>All</button>
+          {(Object.keys(GENRES) as Genre[]).map((g) => (
+            <button key={g} className={`filter ${genre === g ? 'on' : ''}`} onClick={() => set('genre', g)}>{GENRES[g].emoji} {GENRES[g].label}</button>
+          ))}
+        </div>
+        <input value={q} onChange={(e) => set('q', e.target.value)} placeholder="Search by title" aria-label="Search by title" />
+      </div>
+      {list.length === 0 && <div className="card muted">No passages match. Try another grade or genre.</div>}
+      {GRADES.filter((g) => list.some((p) => p.grade === g)).map((g) => (
+        <section key={g}>
+          <h2>Grade {g}</h2>
+          <div className="grid g4">
+            {list.filter((p) => p.grade === g).map((p) => (
+              <Link key={p.id} to={`/library/${p.id}`} className="card passage-card">
+                <div className="muted small">{genreLabel(p)}</div>
+                <h3>{p.title}</h3>
+                <p className="muted small">{p.text.slice(0, 90)}…</p>
+                <div className="small muted">{wordCount(p)} words</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function PassageDetail() {
+  useStore();
+  const { id = '' } = useParams();
+  const nav = useNavigate();
+  const p = passageById(id);
+  const classes = store.classes();
+  const [who, setWho] = useState('');
+  const [assignTo, setAssignTo] = useState(classes[0]?.id ?? '');
+  const [assigned, setAssigned] = useState(false);
+  if (!p) return <div className="wrap">Passage not found. <Link to="/library">Back to the library</Link></div>;
+
+  function start() {
+    if (who) {
+      const [classId, studentId] = who.split('/');
+      nav(`/read/${classId}/${studentId}?passage=${p!.id}`);
+    } else {
+      const r = store.practiceReader(p!.grade as Grade);
+      nav(`/read/${r.classId}/${r.studentId}?passage=${p!.id}`);
+    }
+  }
+
+  return (
+    <div className="wrap grid">
+      <div>
+        <Link to={`/library?grade=${p.grade}`} className="small">← Grade {p.grade} passages</Link>
+        <h1>{p.title}</h1>
+        <p className="muted">{genreLabel(p)} · Grade {p.grade} · {wordCount(p)} words</p>
+      </div>
+      <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', alignItems: 'start' }}>
+        <div className="grid">
+          <div className="passage small-text">{p.text}</div>
+          <div className="row">
+            <button className="btn ghost" onClick={() => speak(p.text, { rate: 0.9 })}>🔊 Read it aloud to me</button>
+            <button className="btn ghost" onClick={stopSpeaking}>Stop</button>
+          </div>
+          <div className="card">
+            <h2>What Readsight checks</h2>
+            <p className="muted small">Key ideas a good retell includes (main ideas are marked):</p>
+            <ul>{p.keyIdeas.map((k) => <li key={k.id}>{k.text}{k.main ? <span className="pill tone-good" style={{ marginLeft: 6 }}>main idea</span> : null}</li>)}</ul>
+            <p className="muted small">Questions:</p>
+            <ul>{p.questions.map((q) => <li key={q.id}>{q.prompt} <span className="muted small">({q.kind})</span></li>)}</ul>
+          </div>
+        </div>
+        <div className="card grid">
+          <h2>Read this passage</h2>
+          <label>Who is reading?
+            <select value={who} onChange={(e) => setWho(e.target.value)}>
+              <option value="">Quick practice (no class needed)</option>
+              {classes.map((c) => (
+                <optgroup key={c.id} label={c.name}>
+                  {c.students.map((s) => <option key={s.id} value={`${c.id}/${s.id}`}>{s.nickname}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <button className="btn big" onClick={start}>Start reading</button>
+          {classes.length > 0 && (
+            <>
+              <hr style={{ border: 0, borderTop: '1px solid var(--line)', width: '100%' }} />
+              <label>Assign to a class as the next passage
+                <select value={assignTo} onChange={(e) => { setAssignTo(e.target.value); setAssigned(false); }}>
+                  {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </label>
+              <button className="btn secondary" onClick={() => { store.assignPassage(assignTo, p.id); setAssigned(true); }}>Assign</button>
+              {assigned && <p className="small" style={{ color: 'var(--good)' }}>Assigned. Students in that class will get this passage on their next check.</p>}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -98,3 +98,11 @@ th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: 
 .notice { background: var(--brand-soft); border-radius: 12px; padding: 12px 16px; color: #1d4fb8; }
 .err { background: var(--crit-soft); color: var(--crit); border-radius: 12px; padding: 12px 16px; }
 @media (max-width: 640px) { .quad { grid-template-columns: 1fr; } .quad .axis { display: none; } .passage { font-size: 1.3rem; } }
+.filter { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); }
+.filter.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.passage-card { text-decoration: none; color: inherit; display: grid; gap: 4px; align-content: start; transition: border-color .15s; }
+.passage-card:hover { border-color: var(--brand); }
+.plan-item { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 34px 1fr; gap: 8px; }
+.plan-item:last-child { border-bottom: 0; }
+.plan-icon { font-size: 1.3rem; }
+@media (max-width: 760px) { .wrap .grid[style*="2fr"] { grid-template-columns: 1fr !important; } }

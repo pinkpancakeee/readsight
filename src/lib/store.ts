@@ -8,7 +8,7 @@ import type { ComprehensionResult } from './comprehension';
 import type { Grade } from './benchmarks';
 
 export interface Student { id: string; nickname: string }
-export interface ClassRoom { id: string; name: string; code: string; grade: Grade; students: Student[]; createdAt: string }
+export interface ClassRoom { id: string; name: string; code: string; grade: Grade; students: Student[]; createdAt: string; assignedPassageId?: string }
 export interface Session {
   id: string;
   classId: string;
@@ -63,6 +63,20 @@ export const store = {
     if (!c) return;
     c.students.push(...nicknames.map((n) => n.trim()).filter(Boolean).map((nickname) => ({ id: uid(), nickname })));
     write(db);
+  },
+  assignPassage(classId: string, passageId: string | undefined) {
+    const db = read();
+    const c = db.classes.find((x) => x.id === classId);
+    if (!c) return;
+    c.assignedPassageId = passageId;
+    write(db);
+  },
+  /** A class for quick practice at home or in tutoring, created on first use. */
+  practiceReader(grade: Grade): { classId: string; studentId: string } {
+    const name = 'Practice (no class)';
+    let c = read().classes.find((x) => x.name === name);
+    if (!c) c = this.createClass(name, grade, ['Reader']);
+    return { classId: c.id, studentId: c.students[0].id };
   },
   deleteClass(classId: string) {
     const db = read();

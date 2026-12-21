@@ -4,8 +4,11 @@ import { Sparkline } from '../components/Sparkline';
 import { classTroubleWords, skillGroups, summarize, type StudentSummary } from '../lib/analytics';
 import { GROUPS, type Group } from '../lib/triage';
 import { store } from '../lib/store';
+import { weeklyPlan } from '../lib/guidance';
+import { PASSAGES, passageById } from '../data/passages';
 import { useStore } from './useStore';
 
+const PLAN_ICONS = { 'one-on-one': '👂', 'small-group': '👥', 'whole-class': '🧑‍🏫', 'move-up': '🚀', due: '📅', 'not-started': '🆕' } as const;
 const LEVEL_WORDS = ['None', 'A little', 'Some', 'Most', 'All'];
 
 export function ClassDashboard() {
@@ -20,6 +23,8 @@ export function ClassDashboard() {
   const groups = skillGroups(sums);
   const tested = sums.filter((s) => s.latest);
   const byGroup = (g: Group) => tested.filter((s) => s.group === g);
+  const plan = weeklyPlan(sums, cls, groups, trouble);
+  const assigned = cls.assignedPassageId ? passageById(cls.assignedPassageId) : undefined;
   const joinUrl = `${location.origin}${location.pathname}#/student/${cls.code}`;
 
   return (
@@ -34,6 +39,38 @@ export function ClassDashboard() {
           <div className="muted small">Students join with code</div>
           <div className="stat" style={{ letterSpacing: '.2em' }}>{cls.code}</div>
           <a className="small" href={joinUrl}>Open the student page</a>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>This week's plan</h2>
+        <p className="muted small">What to do next, built from this week's reading checks.</p>
+        {plan.length === 0 && <p className="muted">Nothing to plan yet. Start a reading check for a student.</p>}
+        {plan.map((item, i) => (
+          <div key={i} className="plan-item">
+            <span className="plan-icon">{PLAN_ICONS[item.kind]}</span>
+            <div><strong>{item.title}</strong><div className="small muted">{item.detail}</div></div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card row spread">
+        <div>
+          <h2 style={{ marginBottom: 4 }}>Next passage</h2>
+          <p className="muted small" style={{ margin: 0 }}>
+            {assigned ? `Everyone reads "${assigned.title}" next (students who already read it get a recommendation).` : 'Readsight picks the right passage for each student based on their last check.'}
+          </p>
+        </div>
+        <div className="row">
+          <select value={cls.assignedPassageId ?? ''} onChange={(e) => store.assignPassage(cls.id, e.target.value || undefined)} aria-label="Next passage for the class">
+            <option value="">Recommend for each student</option>
+            {[1, 2, 3, 4, 5].map((g) => (
+              <optgroup key={g} label={`Grade ${g}`}>
+                {PASSAGES.filter((p) => p.grade === g).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              </optgroup>
+            ))}
+          </select>
+          <Link to={`/library?grade=${cls.grade}`} className="btn ghost">Browse library</Link>
         </div>
       </div>
 
