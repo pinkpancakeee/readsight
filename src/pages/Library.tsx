@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { GENRES, PASSAGES, passageById, wordCount, type Genre } from '../data/passages';
+import { GENRES, PASSAGES, allPassages, isCustom, passageById, wordCount, type Genre, type Passage } from '../data/passages';
+import { deleteCustomPassage } from '../lib/customPassages';
 import { genreLabel } from '../lib/guidance';
 import { speak, stopSpeaking } from '../lib/speech';
 import { store } from '../lib/store';
@@ -10,7 +11,19 @@ import { useStore } from './useStore';
 const GRADES = [1, 2, 3, 4, 5] as const;
 
 /** Browse every passage by grade and genre. Filters live in the URL so links can be shared. */
+function PassageCard({ p }: { p: Passage }) {
+  return (
+    <Link to={`/library/${p.id}`} className="card passage-card">
+      <div className="muted small">{genreLabel(p)}{isCustom(p) ? ` · Grade ${p.grade}` : ''}</div>
+      <h3>{p.title}</h3>
+      <p className="muted small">{p.text.slice(0, 90)}…</p>
+      <div className="small muted">{wordCount(p)} words</div>
+    </Link>
+  );
+}
+
 export function Library() {
+  useStore();
   const [params, setParams] = useSearchParams();
   const grade = params.get('grade') ? Number(params.get('grade')) : undefined;
   const genre = (params.get('genre') as Genre | null) ?? undefined;
@@ -22,13 +35,18 @@ export function Library() {
     setParams(next, { replace: true });
   }
 
+  const match = (p: Passage) => (!grade || p.grade === grade) && (!genre || p.genre === genre) && (!q || p.title.toLowerCase().includes(q.toLowerCase()));
+  const mine = allPassages().filter((p) => isCustom(p) && match(p));
   const list = PASSAGES.filter((p) => (!grade || p.grade === grade) && (!genre || p.genre === genre) && (!q || p.title.toLowerCase().includes(q.toLowerCase())));
 
   return (
     <div className="wrap grid">
-      <div>
-        <h1>Passage library</h1>
-        <p className="muted">{PASSAGES.length} original passages for grades 1 to 5. Each has key ideas and two questions so Readsight can check understanding, not just speed.</p>
+      <div className="row spread" style={{ alignItems: 'flex-end' }}>
+        <div style={{ flex: '1 1 280px' }}>
+          <h1>Passage library</h1>
+          <p className="muted" style={{ margin: 0 }}>{PASSAGES.length} original passages for grades 1 to 5, or add your own. Each has key ideas so Readsight can check understanding, not just speed.</p>
+        </div>
+        <Link to="/library/new" className="btn">+ Add your own text</Link>
       </div>
       <div className="card grid" style={{ gap: 12 }}>
         <div className="row">
@@ -45,19 +63,18 @@ export function Library() {
         </div>
         <input value={q} onChange={(e) => set('q', e.target.value)} placeholder="Search by title" aria-label="Search by title" />
       </div>
-      {list.length === 0 && <div className="card muted">No passages match. Try another grade or genre.</div>}
+      {mine.length > 0 && (
+        <section>
+          <h2>My passages</h2>
+          <div className="grid g4">{mine.map((p) => <PassageCard key={p.id} p={p} />)}</div>
+        </section>
+      )}
+      {list.length === 0 && mine.length === 0 && <div className="card muted">No passages match. Try another grade or genre.</div>}
       {GRADES.filter((g) => list.some((p) => p.grade === g)).map((g) => (
         <section key={g}>
           <h2>Grade {g}</h2>
           <div className="grid g4">
-            {list.filter((p) => p.grade === g).map((p) => (
-              <Link key={p.id} to={`/library/${p.id}`} className="card passage-card">
-                <div className="muted small">{genreLabel(p)}</div>
-                <h3>{p.title}</h3>
-                <p className="muted small">{p.text.slice(0, 90)}…</p>
-                <div className="small muted">{wordCount(p)} words</div>
-              </Link>
-            ))}
+            {list.filter((p) => p.grade === g).map((p) => <PassageCard key={p.id} p={p} />)}
           </div>
         </section>
       ))}
@@ -91,7 +108,13 @@ export function PassageDetail() {
       <div>
         <Link to={`/library?grade=${p.grade}`} className="small">← Grade {p.grade} passages</Link>
         <h1>{p.title}</h1>
-        <p className="muted">{genreLabel(p)} · Grade {p.grade} · {wordCount(p)} words</p>
+        <p className="muted">{genreLabel(p)} · Grade {p.grade} · {wordCount(p)} words{isCustom(p) ? ' · Added by you' : ''}</p>
+        {isCustom(p) && (
+          <div className="row">
+            <Link to={`/library/edit/${p.id}`} className="btn secondary">Edit</Link>
+            <button className="btn ghost" onClick={() => { if (window.confirm(`Delete "${p.title}"? Past readings stay in reports.`)) { deleteCustomPassage(p.id); nav('/library'); } }}>Delete</button>
+          </div>
+        )}
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', alignItems: 'start' }}>
         <div className="grid">
@@ -104,8 +127,12 @@ export function PassageDetail() {
             <h2>What Readsight checks</h2>
             <p className="muted small">Key ideas a good retell includes (main ideas are marked):</p>
             <ul>{p.keyIdeas.map((k) => <li key={k.id}>{k.text}{k.main ? <span className="pill tone-good" style={{ marginLeft: 6 }}>main idea</span> : null}</li>)}</ul>
-            <p className="muted small">Questions:</p>
-            <ul>{p.questions.map((q) => <li key={q.id}>{q.prompt} <span className="muted small">({q.kind})</span></li>)}</ul>
+            {p.questions.length > 0 ? (
+              <>
+                <p className="muted small">Questions:</p>
+                <ul>{p.questions.map((q) => <li key={q.id}>{q.prompt} <span className="muted small">({q.kind})</span></li>)}</ul>
+              </>
+            ) : <p className="muted small">No questions: the retell is the whole understanding check.</p>}
           </div>
         </div>
         <div className="card grid">

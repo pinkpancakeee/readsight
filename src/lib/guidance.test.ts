@@ -56,3 +56,37 @@ describe('recommendations', () => {
     expect(steps.next.id).not.toBe('pip-pup');
   });
 });
+
+import { buildKeyIdeas, cleanText, estimateGrade, makeCustomPassage } from './customPassages';
+
+describe('custom passages', () => {
+  const text = 'Maya found a small turtle near the pond. The turtle had a cracked shell. Maya carried the turtle home in a box. ' +
+    'Her mom called the animal doctor. The doctor fixed the shell with special glue. After two weeks, Maya let the turtle go back into the pond.';
+  it('cleans text from photos', () => {
+    expect(cleanText('The tur-\ntle was  slow.\nIt ate | leaves.')).toBe('The turtle was slow. It ate leaves.');
+  });
+  it('builds a main idea and details', () => {
+    const ideas = buildKeyIdeas('Maya and the Turtle', text);
+    expect(ideas[0].main).toBe(true);
+    expect(ideas[0].keywords).toContain('turtle');
+    expect(ideas.length).toBeGreaterThanOrEqual(3);
+  });
+  it('estimates an early grade for simple text', () => {
+    expect(estimateGrade(text)).toBeLessThanOrEqual(3);
+  });
+  it('scores the retell alone when there are no questions', () => {
+    const p = makeCustomPassage({ title: 'Maya and the Turtle', grade: 2, genre: 'fiction', text, source: 'paste' });
+    const c = scoreComprehension(p, 'Maya found a turtle with a cracked shell and the doctor used glue and she let it go in the pond', []);
+    expect(c.questions.length).toBe(0);
+    expect(c.level).toBeGreaterThanOrEqual(3);
+  });
+});
+
+import { splitHeading } from './customPassages';
+describe('photo headings', () => {
+  it('uses a short first line as the title', () => {
+    const r = splitHeading('The Lost Kite\n\nSam had a red kite with a long tail. One windy day the string slipped out of his hand and away it went.');
+    expect(r.title).toBe('The Lost Kite');
+    expect(cleanText(r.body)).toMatch(/^Sam had/);
+  });
+});

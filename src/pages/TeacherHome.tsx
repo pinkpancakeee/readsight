@@ -17,7 +17,10 @@ export function TeacherHome() {
     <div className="wrap">
       <div className="row spread">
         <h1>Your classes</h1>
-        <button className="btn secondary" onClick={() => nav(`/teacher/class/${loadDemoClass()}`)}>Load demo class</button>
+        <div className="row">
+          <Link to="/library/new" className="btn ghost">+ Add your own text</Link>
+          <button className="btn secondary" onClick={() => nav(`/teacher/class/${loadDemoClass()}`)}>Load demo class</button>
+        </div>
       </div>
       <div className="grid g2" style={{ marginTop: 16 }}>
         {classes.map((c) => (

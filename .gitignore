@@ -5,3 +5,5 @@ dist
 .vercel
 validation/__pycache__
 public/ort
+public/ocr
+*.tsbuildinfo

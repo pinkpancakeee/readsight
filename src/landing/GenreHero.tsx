@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Link } from 'react-router-dom';
 import { SLIDES, type Piece, type Slide } from './slides';
 import { PieceIcon } from './Icons';
-import { passageById, wordCount } from '../data/passages';
+import { chunkWord } from '../lib/phonics';
 
 const WIPE_MS = 970;
 const AUTOPLAY_MS = 3200;
@@ -43,38 +43,46 @@ function Book({ s, mobile }: { s: Slide; mobile: boolean }) {
       </div>
       {mobile ? (
         <div className="gh-page mini">
-          <div className="gh-mic" style={{ background: s.accent }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="#fff" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
-          </div>
-          <h4>Tell it back!</h4>
-          <div className="gh-stars" aria-label="3 stars">
-            {[0, 1, 2].map((i) => <svg key={i} viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 62,37 97,37 69,58 80,93 50,72 20,93 31,58 3,37 38,37" fill="#F6B819" /></svg>)}
-          </div>
+          <Speed s={s} />
+          <Chunks s={s} />
         </div>
       ) : (
         <div className="gh-page right">
-          <div className="gh-mic" style={{ background: s.accent }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="#fff" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
-          </div>
-          <h4>Tell it back!</h4>
-          <ul>
-            <li><Check color={s.accent} /> Big idea</li>
-            <li><Check color={s.accent} /> Who it was about</li>
-            <li><Check color={s.accent} /> What happened</li>
-          </ul>
-          <div className="gh-stars" aria-label="3 stars">
-            {[0, 1, 2].map((i) => <svg key={i} viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 62,37 97,37 69,58 80,93 50,72 20,93 31,58 3,37 38,37" fill="#F6B819" /></svg>)}
-          </div>
-          <span className="gh-count">{wordCountFor(s.passage.id)} words · 1 minute</span>
+          <Speed s={s} />
+          <Chunks s={s} />
+          <span className="gh-retell"><Check color={s.accent} /> Then: tell it back</span>
         </div>
       )}
     </div>
   );
 }
 
-function wordCountFor(id: string): number {
-  const p = passageById(id);
-  return p ? wordCount(p) : 0;
+const TREND = [0.52, 0.6, 0.57, 0.7, 0.78, 0.86, 1];
+
+function Speed({ s }: { s: Slide }) {
+  const pts = TREND.map((t, k) => `${(k / (TREND.length - 1)) * 100},${40 - t * 34}`).join(' ');
+  return (
+    <div className="gh-speed">
+      <div><b>{s.passage.wcpm}</b><span>words a minute</span></div>
+      <svg viewBox="-4 -4 108 48" aria-hidden="true">
+        <polyline points={pts} fill="none" stroke={s.accent} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="100" cy={40 - 34} r="6" fill={s.accent} />
+      </svg>
+      <small style={{ color: s.accent }}>+{Math.round(s.passage.wcpm * 0.18)} since last month</small>
+    </div>
+  );
+}
+
+function Chunks({ s }: { s: Slide }) {
+  return (
+    <div className="gh-help">
+      <span className="gh-help-label">Tricky word · tap to hear it</span>
+      <div className="gh-chunks">
+        {chunkWord(s.passage.tricky).map((c, k) => <span key={k} style={{ background: s.color }}>{c}</span>)}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill={s.accent} /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke={s.accent} strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
+      </div>
+    </div>
+  );
 }
 
 function Check({ color }: { color: string }) {
@@ -206,7 +214,7 @@ export function GenreHero() {
       </header>
 
       <div className="gh-bottom">
-        <p className="gh-tag">A one-minute reading check that listens, then asks “what was it about?”</p>
+        <p className="gh-tag">Listens to kids read, shows where they got stuck, helps them sound it out, tracks their speed, and checks they understood.</p>
         <Link to="/student" className="gh-cta">Start reading
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </Link>

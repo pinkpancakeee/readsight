@@ -6,6 +6,17 @@ import '../landing/landing.css';
 
 const GRADE_COLORS = ['#F2CF72', '#9ED3B6', '#C2B0DC', '#F2AFC0', '#9FC3EE'];
 
+const STEPS = [
+  { title: 'Read out loud', color: '#C2B0DC', text: 'Pick a passage at your grade and read for one minute. Readsight listens and lights up each word as you read it right.',
+    icon: <g fill="#fff"><rect x="24" y="6" width="16" height="30" rx="8" /><path d="M14 30a18 18 0 0 0 36 0" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" /><rect x="29" y="46" width="6" height="12" rx="3" /></g> },
+  { title: 'See where you got stuck', color: '#F2AFC0', text: 'Skipped or mixed-up words are marked. Tap one to hear it, broken into chunks like win·dow, then try it again.',
+    icon: <g fill="#fff"><rect x="4" y="20" width="24" height="24" rx="7" /><rect x="36" y="20" width="24" height="24" rx="7" opacity=".7" /></g> },
+  { title: 'Watch your speed grow', color: '#F2CF72', text: 'Every reading counts words correct per minute and compares it to the goal for your grade, so kids can see themselves get faster.',
+    icon: <g><path d="M6 52 22 34l10 9 24-27" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M44 14h12v12" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g> },
+  { title: 'Tell it back', color: '#9ED3B6', text: '“What was it about?” Kids retell the story out loud, so a fast reader who missed the meaning gets help too.',
+    icon: <path d="M10 8h44a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H30L16 58l3-12h-9a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Z" fill="#fff" /> },
+];
+
 const GROUPS = [
   { title: 'On track', text: 'Reads smoothly and can tell you what it meant. Time for a harder passage.', color: '#9ED3B6', ink: '#2F7D55', icon: <path d="M5 12.5 10 17.5 19 7" /> },
   { title: 'Reads fast, misses meaning', text: 'The “word caller” a speed test calls fine. Gets retell practice instead.', color: '#F2CF72', ink: '#A86E0C', icon: <path d="M12 4v9M12 18v1" /> },
@@ -25,27 +36,17 @@ export function Home() {
       <main className="lp">
         <section className="lp-sec" aria-labelledby="how">
           <span className="lp-eyebrow">How it works</span>
-          <h2 id="how">One minute of reading.<br />A whole lot of answers.</h2>
-          <p className="lp-lede">Kids read out loud to the computer, then tell the story back in their own words. Readsight hears both, so a fast reader who missed the point doesn't slip through.</p>
+          <h2 id="how">It listens like a tutor,<br />every time a kid reads.</h2>
+          <p className="lp-lede">Kids read out loud for one minute. Readsight follows along word by word, points out where they got stuck, helps right then, and keeps track of how fast they're reading. Then it checks they understood.</p>
           <div className="lp-steps">
-            <div className="lp-step" style={{ background: '#C2B0DC' }}>
-              <span className="num">1</span>
-              <svg className="ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14c10-4 18-2 26 4v36c-8-6-16-8-26-4Z" fill="#fff" /><path d="M58 14c-10-4-18-2-26 4v36c8-6 16-8 26-4Z" fill="#fff" opacity=".75" /></svg>
-              <h3>Read out loud</h3>
-              <p>Pick a passage at your grade. Read for one minute. Tap any tricky word to hear it sounded out in chunks.</p>
-            </div>
-            <div className="lp-step" style={{ background: '#F2CF72' }}>
-              <span className="num">2</span>
-              <svg className="ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 8h44a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H30L16 58l3-12h-9a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Z" fill="#fff" /></svg>
-              <h3>Tell it back</h3>
-              <p>“What was it about?” Kids retell the story out loud and answer two quick questions. That's the understanding check.</p>
-            </div>
-            <div className="lp-step" style={{ background: '#9ED3B6' }}>
-              <span className="num">3</span>
-              <svg className="ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 50 24 32l10 10 22-26" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M44 14h12v12" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <h3>Get a next step</h3>
-              <p>Stars, up to three goals, and the right next passage, harder or easier, so practice keeps going all week.</p>
-            </div>
+            {STEPS.map((st, k) => (
+              <div className="lp-step" key={st.title} style={{ background: st.color }}>
+                <span className="num">{k + 1}</span>
+                <svg className="ico" viewBox="0 0 64 64" aria-hidden="true">{st.icon}</svg>
+                <h3>{st.title}</h3>
+                <p>{st.text}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -89,7 +90,7 @@ export function Home() {
         <section className="lp-sec" aria-labelledby="lib">
           <span className="lp-eyebrow">The passage library</span>
           <h2 id="lib">{PASSAGES.length} passages for grades 1 to 5.</h2>
-          <p className="lp-lede">Stories, facts, heroes, fables and poems. Browse by grade or genre, listen to any passage, and assign it to a class in one tap.</p>
+          <p className="lp-lede">Stories, facts, heroes, fables and poems. Browse by grade or genre, listen to any passage, and assign it in one tap. Or use your own: paste the text, or snap a photo of a book page.</p>
           <div className="lp-grades">
             {perGrade.map((n, k) => (
               <Link key={k} to={`/library?grade=${k + 1}`} className="lp-grade" style={{ background: GRADE_COLORS[k] }}>
@@ -101,6 +102,7 @@ export function Home() {
             {SLIDES.map((s) => (
               <Link key={s.key} to={`/library?genre=${s.key}`} className="lp-genre"><i style={{ background: s.accent }} />{s.tab}</Link>
             ))}
+            <Link to="/library/new" className="lp-genre lp-own">+ Add your own text</Link>
           </div>
         </section>
 
