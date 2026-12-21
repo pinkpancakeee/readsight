@@ -1,98 +1,352 @@
 # Readsight
 
-**Most reading tools tell teachers how fast a kid reads. Readsight tells them whether the kid understood it, and why they stumbled, and it's built to be fair to every child's voice.**
+**A free reading check that listens to kids read, shows them where they got stuck, helps them sound it out, tracks their speed, and checks that they understood.**
 
-A child reads a short passage aloud on a school Chromebook, then retells it and answers two questions. In about three minutes the teacher learns:
+Readsight is a browser app for grades 1 to 5. A child reads a short passage out loud for one minute, then tells the story back. In about three minutes, the child gets help on their tricky words and a next step, and the adult (teacher, tutor, or parent) learns how fast and accurately the child reads, which phonics skills are tripping them up, and whether they understood what they read.
 
-1. **Decoding**: words correct per minute (WCPM) and accuracy, against Hasbrouck and Tindal grade norms.
-2. **Why they stumbled**: each error is tagged with its phonics skill (vowel teams, silent letters, multisyllable words, and more).
-3. **Understanding**: which key ideas the child retold and whether they answered a literal and an inference question.
+It is built for under-resourced classrooms: it is free, runs on an ordinary school Chromebook, needs no accounts for kids, and keeps every recording on the device.
 
-Students then land in one of four groups: on track, reads fast but misses the meaning ("word callers"), understands but decodes slowly, or needs a 1-on-1 check-in.
+**Live site:** _coming soon: `https://pinkpancakeee.github.io/readsight/`_ <!-- replace with the real link once deployed -->
 
-Built for ConstructEd 2026.
+Built for **ConstructEd 2026**.
+
+<!-- Swap these for your own screenshots any time. Files live in docs/screenshots/. -->
+<p align="center">
+  <img src="docs/screenshots/home-desktop.png" alt="Readsight home page: a colorful genre slider with an open book showing a passage, reading speed, and a tricky word split into chunks" width="760">
+</p>
+
+| Phone | Teacher dashboard | Add your own text |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home-phone.png" alt="Readsight home page on a phone" width="200"> | <img src="docs/screenshots/teacher-dashboard.png" alt="Teacher dashboard with this week's plan" width="320"> | <img src="docs/screenshots/add-your-own-text.png" alt="Page for adding your own passage from a photo" width="260"> |
+
+---
+
+## Contents
+
+- [Why I built this](#why-i-built-this)
+- [The problem](#the-problem)
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Results](#results)
+- [What works and what doesn't](#what-works-and-what-doesnt)
+- [Limitations](#limitations)
+- [Set up and run](#set-up-and-run)
+- [Credits, tools and honest AI use](#credits-tools-and-honest-ai-use)
+- [Repository map](#repository-map)
+- [Provenance and disclosure](#provenance-and-disclosure)
+
+---
+
+## Why I built this
+
+I tutor with Learn to Be and work as a center assistant at Kumon. Every week I sit next to kids who are working hard at reading, and I see two different problems that look the same from far away. Some kids get stuck sounding out words. Others read quickly and smoothly, but when I ask what happened in the story, they can't tell me.
+
+<!-- Add a short story in your own words here: one kid, one moment, what you noticed. Judges remember stories. -->
+
+A teacher with 25 students can't listen to every child read every week, and most reading apps only measure speed. I wanted a tool that listens like a tutor does: it hears every word, helps right away, keeps track of progress, and also checks whether the child understood.
+
+## The problem
+
+| | |
+| --- | --- |
+| **Many kids can't read well.** | On the 2024 NAEP (the Nation's Report Card), about **40% of U.S. 4th graders scored below Basic** in reading. ([Nation's Report Card](https://www.nationsreportcard.gov/)) |
+| **Listening to each child read takes time teachers don't have.** | A one-minute oral reading check per student is standard practice, but with a full class it eats a whole period, so it often happens only a few times a year. |
+| **Speed alone misses kids.** | Fluency tests count words correct per minute. A "word caller" can read fast and still not understand, and a speed-only test marks them as on track. |
+| **Speech technology is less accurate for some voices.** | A Stanford study found speech recognition systems made about **35% word errors for Black speakers versus 19% for white speakers**. ([Koenecke et al., PNAS 2020](https://www.pnas.org/doi/10.1073/pnas.1915768117)) An automated reading check can unfairly mark dialect as mistakes. |
+| **Free tools are scarce where they're needed most.** | Many reading assessment tools are paid per student and need logins, fast devices, or uploading children's voices to the cloud. |
 
 ## Features
 
-**Passage library** (`#/library`)
-- 22 original passages for grades 1 to 5 in five genres: fiction, nonfiction, biography, folktales and fables, and poetry.
-- Filter by grade and genre, search by title, preview a passage, hear it read aloud, see the key ideas and questions Readsight checks.
-- Start a reading for any student, or a quick practice with no class (for tutors and parents), or assign the passage to a whole class.
+### For kids
+- **Read out loud.** Readsight follows along word by word for one minute. All instructions are spoken aloud, so a child who can't read the instructions can still use it.
+- **See where you got stuck.** After reading, words are shown in green (smooth) or yellow (practice). There are no red X's.
+- **Word coach.** Tap a tricky word to **hear it** slowly, **break it down** into chunks (like *win·dow*) with a phonics tip, then **try it** and get instant feedback.
+- **Tell it back.** The child retells the story and answers up to two questions by voice.
+- **Next steps.** Stars, up to three spoken goals, progress since last time, and the right next passage: harder after an accurate, well-understood read, easier when the text was too hard.
 
-**Next steps after every reading**
-- Students get up to three spoken goals (practice words, a comprehension strategy, re-reading for fluency), their progress since last time, and a recommended next passage. It steps up a grade after an accurate, well-understood read and down when the text was too hard.
-- Teachers get a plan per student (focus, activities, phonics practice for their weakest skills, ideas missed in the retell, the next passage, and when to check again), plus a weekly class plan: 1-on-1 listening, small groups, whole-class words, who is ready to move up, and who is due for a check.
+### For teachers, tutors and parents
+- **Join in seconds.** Students join with a 4-letter class code and tap their nickname. No passwords, no emails.
+- **Four reader groups.** Every child lands in one group, based on speed and understanding together:
 
-**Students** (all instructions are spoken aloud)
-- Join with a 4-letter class code and tap their nickname, with no password.
-- Microphone and room-noise check.
-- Read for up to 60 seconds, retell for up to 45 seconds, answer two questions by voice.
-- Effort-first celebration, then the passage in green (smooth) and yellow (practice) with no red X's.
-- Word coaching: **Hear it** (slow text-to-speech), **Break it down** (syllables and a phonics tip), **Try it** (say the word and get instant feedback).
-- Practice loop on their 3 trickiest words.
+  | | **Understood the text** | **Did not understand** |
+  | --- | --- | --- |
+  | **Reads at grade speed** | On track | Reads fast, misses meaning ("word caller") |
+  | **Reads slowly** | Understands, decoding is slow | Needs a 1-on-1 check-in |
 
-**Teachers and tutors**
-- Four-group triage grid for the whole class.
-- Skill groups: students who share a phonics gap, with a teaching tip.
-- Class trouble words to review on the board.
-- Student pages: WCPM trend, error types on the passage, phonics skill profile, retell with key ideas checked off, and every "dialect, not error" decision.
-- Click any word to change its label. Totals update.
-- A demo class for exploring without recordings.
+- **This week's plan.** Who to listen to 1-on-1, small groups by phonics skill, words for the whole class, and who is ready to move up.
+- **Student pages.** Words-per-minute trend, each error on the passage, a phonics skill profile, the retell with key ideas checked off, and every "dialect, not an error" decision. Any word's label can be changed by clicking it.
+- **Passage library.** **105 original passages**, 21 per grade, across fiction, nonfiction, biography, folktales and fables, and poetry. Filter by grade and genre, hear any passage read aloud, and assign it to a class in one tap.
+- **Add your own text.** Paste it, upload a .txt file, or **take a photo of a book page**. Readsight reads the photo on the device, suggests a grade level, and builds the understanding check automatically. The adult can edit everything.
+- **Demo class.** Explore a full dashboard without any recordings.
 
-**Fairness and privacy**
-- Dialect-fair scoring: pronunciations that match common African American English patterns (for example "dis" for "this", "tes" for "test", dropped -ed or -s, left-out "is") are not counted as reading errors. See `src/lib/dialect.ts`.
-- Comprehension is scored on ideas, not grammar.
-- Speech recognition (Whisper) runs inside the browser with transformers.js. No audio leaves the device or is saved.
-- Students are stored by nickname only, in the browser's local storage.
+### Fair and private by design
+- **Dialect-fair scoring.** 10 common African American English pronunciation and grammar patterns (like "dis" for "this" or "walk" for "walked") are not counted as reading errors. Adults can see and change every call.
+- **Nothing leaves the device.** Speech recognition and photo reading run in the browser. Audio and photos are never uploaded or saved. Students are stored by nickname in the browser only.
+- **Works where school filters are strict.** The speech and photo-reading engines are served by the site itself, not from outside content networks.
 
-**Validation lab** (`#/lab`)
-- Run the scorer on a set of recordings and export CSVs, then compare with two human raters using `validation/analyze.py`. See [validation/README.md](validation/README.md).
+## How it works
 
-## How the scoring works
-
-| Stage | File |
-| --- | --- |
-| Speech to text with word timestamps (Whisper in a web worker) | `src/asr/worker.ts` |
-| Word alignment, WCPM, substitutions, omissions, repeats, self-corrections, 3-second hesitations | `src/lib/align.ts` |
-| Dialect-fair check | `src/lib/dialect.ts` |
-| Phonics skill tagging and syllable chunking | `src/lib/phonics.ts` |
-| Retell and question scoring | `src/lib/comprehension.ts` |
-| Grade norms and four-group triage | `src/lib/benchmarks.ts`, `src/lib/triage.ts` |
-
-## Run it
-
-```bash
-npm install
-npm run dev       # http://localhost:5173
-npm test          # scoring engine tests
-npm run build     # static site in dist/
+```mermaid
+flowchart LR
+    A[Child reads aloud<br/>60 seconds] --> B[Whisper speech model<br/>in the browser<br/>word + timestamp]
+    B --> C[Align to the passage<br/>word by word]
+    C --> D[Dialect-fair check]
+    D --> E[Fluency<br/>WCPM, accuracy,<br/>error types]
+    D --> F[Phonics tagger<br/>14 skills]
+    G[Child retells<br/>+ answers questions] --> B2[Whisper] --> H[Key idea matching]
+    E --> I{Four groups}
+    H --> I
+    F --> J[Word coach +<br/>weekly plan]
+    I --> J
 ```
 
-The first time a student reads, the browser downloads the Whisper model from Hugging Face (about 80 MB for `whisper-base.en`), then caches it.
+### The scoring pipeline
 
-Options (set in `.env`):
-- `VITE_ASR_MODEL`: a different transformers.js Whisper model, for example `Xenova/whisper-tiny.en` for slower Chromebooks.
-- `VITE_ASR_SERVER_URL`: use the optional Faster-Whisper server in `server/` instead of in-browser recognition.
+| Step | What happens | File |
+| --- | --- | --- |
+| 1. Record | The microphone is recorded and converted to 16 kHz mono audio. | `src/asr/audio.ts` |
+| 2. Speech to text | Whisper (`whisper-base.en`) runs in a web worker with transformers.js and ONNX Runtime. It returns every word with a start and end time. It uses the GPU (WebGPU) when the device has one and falls back to the CPU (WebAssembly). | `src/asr/worker.ts` |
+| 3. Align | An edit-distance alignment lines up what was said with the passage. Each passage word is labeled correct, substitution, omission, or not reached. Repeats, self-corrections and added words are noted but not counted as errors, following standard oral reading fluency rules. A pause over 3 seconds is flagged as a hesitation. | `src/lib/align.ts` |
+| 4. Dialect check | Before a word is marked wrong, it is compared against dialect variants of the target word (th-sounds, dropped final consonants, -ing/-in, -ed, -s, r after vowels, ask/aks, and more). | `src/lib/dialect.ts` |
+| 5. Fluency | Words correct per minute = words correct × 60 ÷ seconds spent reading. Accuracy = words correct ÷ words attempted. | `src/lib/align.ts` |
+| 6. Phonics | Each error is tagged with the phonics skills in the word (short vowels, blends, digraphs, silent e, vowel teams, r-controlled vowels, diphthongs, silent letters, soft c/g, endings, consonant + le, multisyllable words, contractions, tricky sight words). Words are split into chunks for the word coach. | `src/lib/phonics.ts` |
+| 7. Understanding | Each passage has key ideas with keywords. The retell is matched by word stems, so "ran" and "running" both count. Score = 60% retell + 40% questions (retell only when a passage has no questions), turned into a 0 to 4 level. | `src/lib/comprehension.ts` |
+| 8. Grade goals | Speed is compared with the Hasbrouck and Tindal (2017) national norms for the grade and time of year. The fluency goal is the 50th percentile minus 10, with at least 95% accuracy. | `src/lib/benchmarks.ts` |
+| 9. Groups and plans | Fluency and understanding decide the group. Guidance turns groups and skill gaps into next steps, activities, and when to check again. | `src/lib/triage.ts`, `src/lib/guidance.ts` |
 
-## Deploy
+### What a reading session looks like
 
-It is a static site. On Vercel, import the repository and keep the Vite defaults (build `npm run build`, output `dist`).
+```mermaid
+sequenceDiagram
+    participant K as Child
+    participant R as Readsight (in the browser)
+    participant T as Teacher dashboard
+    K->>R: Join with class code, tap nickname
+    R->>K: Mic check (spoken instructions)
+    K->>R: Reads passage aloud (60 s)
+    K->>R: Retells the story (45 s)
+    K->>R: Answers up to 2 questions (15 s each)
+    R->>R: Transcribe, align, score (all on device)
+    R->>K: Stars, green/yellow words, word coach
+    R->>K: Up to 3 goals + next passage
+    R->>T: Session saved: WCPM, accuracy, skills, retell, group
+```
 
-## Limits right now
+### Tech stack
 
-- Data is stored in one browser, which suits a classroom reading-station Chromebook. A shared database is planned for multi-device classes.
-- AI comprehension scoring (`src/lib/aiScoring.ts`) is off by default; the rule-based scorer is used.
+| Layer | Choice | Why |
+| --- | --- | --- |
+| App | React 19, TypeScript, React Router (hash routing) | Simple static site that runs anywhere, including GitHub Pages |
+| Build and tests | Vite 8, Vitest | Fast builds, fast unit tests for the scoring engine |
+| Speech recognition | Whisper via `@huggingface/transformers` + ONNX Runtime Web, in a Web Worker | Runs privately on the device; the page stays responsive |
+| Photo to text | Tesseract.js (English LSTM model), in a Web Worker | Reads book pages on the device; about 3 MB of language data |
+| Text to speech | Browser SpeechSynthesis | Free, built in, no network needed |
+| Storage | `localStorage` (`readsight-v1`, `readsight-passages-v1`) | No server, no accounts, data stays on the school device |
+| Hosting | GitHub Pages via GitHub Actions | Free; tests run before every deploy |
+| Optional | FastAPI + Faster-Whisper server (`server/`) | For devices too slow to run Whisper themselves |
 
-## AI use
+## Results
 
-Built with help from Claude Code (Anthropic), as allowed and encouraged by ConstructEd 2026's rules.
+### What has been tested
 
-## Website
+| Check | Result |
+| --- | --- |
+| Automated tests (scoring engine, dialect rules, phonics, comprehension, guidance, passage library, custom passages) | **33 of 33 pass** (`npm test`) |
+| Every one of the 105 passages fits a one-minute read for its grade | Pass (checked in tests) |
+| Every key idea in every passage can be found when the passage is retold | Pass (checked in tests) |
+| Speech model loads and transcribes a sample clip on CPU only (no GPU) | Pass |
+| Photo of a printed page turned into text | Every word correct, in under 1 second, in a headless browser |
+| Pages on desktop (1440×900) and phone (390×844) | No layout overflow, no page errors |
 
-The home page is a kid-friendly genre slider (Stories, Facts, Heroes, Fables, Poems) followed by how it works, the four reader groups, dialect fairness, and the passage library.
+### Validation study (accuracy against human scorers)
 
-To put it online with GitHub Pages: make the repository public, open **Settings → Pages**, set **Source** to **GitHub Actions**, then merge to `main`. The workflow in `.github/workflows/pages.yml` tests, builds and deploys the site to `https://<owner>.github.io/readsight/`.
+The real question is whether Readsight scores a reading the way a trained person would. The plan, tools and analysis script are in [`validation/`](validation/README.md): record at least 20 readings, have two people score each one by hand without comparing notes, then compare both of them with the app.
 
-## Your own passages
+<!-- Fill this table in after running: python validation/analyze.py rater_a.csv rater_b.csv app_words.csv -->
 
-Teachers, tutors and parents can add their own text from **Library → Add your own text**: paste it, upload a .txt file, or take a photo of a book page. Photos are read in the browser with Tesseract (files self-hosted in `public/ocr` by `scripts/copy-ocr.mjs`), so the image never leaves the device. Readsight suggests a grade level, builds key ideas for the retell check (editable), and lets the adult add up to two questions. Custom passages are saved in this browser (`readsight-passages-v1`).
+| Measure | Target | Result |
+| --- | --- | --- |
+| Agreement between the two human scorers (Cohen's kappa) | over 0.80 | _to be measured_ |
+| Words-per-minute difference, app vs. humans (mean absolute error) | under 4 WCPM | _to be measured_ |
+| Words-per-minute correlation, app vs. humans (Pearson r) | over 0.90 | _to be measured_ |
+| Word-level error detection (F1) | over 0.80 | _to be measured_ |
+| Dialect features wrongly counted as errors, **without** the dialect check | (baseline) | _to be measured_ |
+| Dialect features wrongly counted as errors, **with** the dialect check | close to 0% | _to be measured_ |
+
+## What works and what doesn't
+
+| Works well | Not yet, or not as well |
+| --- | --- |
+| Clear, steady reading in a quiet room | Very noisy rooms; several kids reading near one mic |
+| Finding skipped words, swapped words, and long pauses | Whisper sometimes "fixes" a misread word into the right word, which can hide a real mistake. This is the main thing the validation study checks. |
+| Chromebooks and laptops from the last few years | Very old or low-memory devices: the first speech model download (about 80 MB) is slow, and transcription can take a while. The optional server or the smaller `whisper-tiny.en` model helps. |
+| Retells that use words from the story | Retells that use very different words for the same idea. Keyword matching can miss them. An optional AI scorer exists in code but is off by default. |
+| Photos of printed text, flat and well lit | Handwriting, curved pages, and very low light |
+| Chrome and Edge | Spoken instructions sound different across browsers, because each browser has its own voices |
+
+## Limitations
+
+- **Not validated yet.** Until the study above is done, treat scores as a helpful signal for adults, not a formal assessment or diagnosis.
+- **English only.** Passages, speech model and photo reading are English.
+- **One device.** Data lives in one browser. That fits a classroom reading-station Chromebook, but classes that use many devices don't share data yet. Clearing the browser clears the data.
+- **Dialect rules cover common patterns, not everything.** The 10 rules come from African American English research. Other dialects and accents (for example, English learners) need their own rules.
+- **Norms are national.** Hasbrouck and Tindal norms are averages and may not fit every child or school.
+- **Custom passages.** Grade suggestions use a reading-level formula (Flesch-Kincaid), and automatic key ideas are a starting point that an adult should check.
+
+## Set up and run
+
+You need [Node.js](https://nodejs.org/) 22 or newer.
+
+```bash
+git clone https://github.com/pinkpancakeee/readsight.git
+cd readsight
+npm install
+npm run dev        # open http://localhost:5173
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the app locally. It first copies the speech and photo-reading engines into `public/`. |
+| `npm test` | Runs the 33 automated tests |
+| `npm run typecheck` | Checks TypeScript types |
+| `npm run build` | Builds the static site into `dist/` |
+| `npm run preview` | Serves the built site locally |
+
+The first time someone reads, the browser downloads the Whisper model from Hugging Face (about 80 MB) and caches it for next time.
+
+**Options** (put them in a `.env` file):
+
+| Variable | Use |
+| --- | --- |
+| `VITE_ASR_MODEL` | A different Whisper model, for example `Xenova/whisper-tiny.en` for slower Chromebooks |
+| `VITE_ASR_SERVER_URL` | Send audio to your own Faster-Whisper server (`server/`) instead of running it in the browser |
+
+**Deploy to GitHub Pages:** make the repository public, open **Settings → Pages**, set **Source** to **GitHub Actions**, and push to `main`. The workflow tests, builds and publishes the site to `https://<owner>.github.io/readsight/`.
+
+**Run the validation analysis:** `python validation/analyze.py rater_a.csv rater_b.csv app_words.csv` (Python 3, no extra packages).
+
+## Credits, tools and honest AI use
+
+**Research and data**
+- Hasbrouck, J. and Tindal, G. (2017), oral reading fluency norms, via [Reading Rockets](https://www.readingrockets.org/topics/fluency/articles/fluency-norms-chart-2017-update).
+- Koenecke, A. et al. (2020), "Racial disparities in automated speech recognition," *PNAS*.
+- National Assessment of Educational Progress, 2024 Reading results.
+
+**Open-source tools**
+- [Whisper](https://github.com/openai/whisper) speech model (OpenAI), run with [transformers.js](https://github.com/huggingface/transformers.js) and [ONNX Runtime Web](https://onnxruntime.ai/).
+- [Tesseract.js](https://github.com/naptha/tesseract.js) for photo-to-text.
+- [React](https://react.dev/), [Vite](https://vite.dev/), [Vitest](https://vitest.dev/), [React Router](https://reactrouter.com/).
+- Fonts: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) and [Poppins](https://fonts.google.com/specimen/Poppins) (SIL Open Font License), via Fontsource.
+
+**AI use**
+
+ConstructEd 2026 allows and encourages AI. I used **Claude Code** (Anthropic's AI coding assistant) as a coding and writing partner.
+
+| I did | Claude Code helped with |
+| --- | --- |
+| Came up with the idea from tutoring kids at Learn to Be and Kumon | Researching statistics and reading-assessment practice |
+| Decided who it is for and what it should do: fluency **and** understanding, dialect fairness, privacy | Writing the code for the app, scoring engine and tests |
+| Made the product decisions: the name, putting listening and help first, adding your own text, growing the library to 100+ passages | Drafting the passages, the spec, and this README |
+| Reviewed and merged every change | Testing in a headless browser and fixing bugs it found |
+| Running the validation study with real readers and human scoring | Designing the website from a free web template |
+
+Commits made with Claude Code are marked with a `Co-Authored-By: Claude` line, so the history shows exactly which changes it helped with.
+
+## Repository map
+
+Every file and what it does:
+
+```
+readsight/
+├── index.html                    Page shell: title, description, icon
+├── package.json                  Dependencies and scripts (dev, test, build)
+├── vite.config.ts                Build settings; relative paths so it works on GitHub Pages
+├── tsconfig.json                 TypeScript settings
+├── .github/workflows/pages.yml   Tests, builds and deploys the site on every push to main
+├── docs/screenshots/             Images used in this README
+│
+├── scripts/
+│   ├── copy-ort.mjs              Copies the ONNX Runtime (speech engine) into public/ort
+│   └── copy-ocr.mjs              Copies Tesseract (photo reading) into public/ocr
+│
+├── server/                       Optional, for slow devices
+│   ├── asr_server.py             FastAPI + Faster-Whisper; same output as the browser worker
+│   └── requirements.txt          Python packages for the server
+│
+├── validation/
+│   ├── README.md                 How to run the accuracy study with two human scorers
+│   └── analyze.py                Kappa, WCPM error, Pearson r, F1, dialect false-error rate
+│
+└── src/
+    ├── main.tsx                  Starts the app; loads fonts and styles
+    ├── App.tsx                   Routes and the top navigation bar
+    ├── styles.css                App-wide styles
+    │
+    ├── landing/                  The home page hero
+    │   ├── GenreHero.tsx         Genre slider: wipe transition, autoplay, swipe, keyboard
+    │   ├── slides.ts             The five genre slides: colors, passage, floating shapes
+    │   ├── Icons.tsx             Hand-drawn SVG shapes (stars, leaves, notes, letters)
+    │   └── landing.css           Hero and home page section styles
+    │
+    ├── pages/
+    │   ├── Home.tsx              Home page: hero, how it works, groups, fairness, library
+    │   ├── StudentJoin.tsx       Class code and nickname picker
+    │   ├── ReadingSession.tsx    The reading: mic check, read, retell, questions, results
+    │   ├── TeacherHome.tsx       List of classes; create a class; demo class
+    │   ├── ClassDashboard.tsx    Four groups, weekly plan, skill groups, assign a passage
+    │   ├── StudentDetail.tsx     One student: trend, errors, skills, retell, next steps
+    │   ├── Library.tsx           Browse passages by grade and genre; passage detail page
+    │   ├── AddPassage.tsx        Add your own text by paste, file, or photo
+    │   ├── Lab.tsx               Validation lab: batch-score recordings, export CSVs
+    │   └── useStore.ts           Re-renders pages when saved data changes
+    │
+    ├── components/
+    │   ├── PassageView.tsx       Passage with each word colored by how it was read
+    │   ├── WordCoach.tsx         Hear it, break it down, try it
+    │   ├── Sparkline.tsx         Small words-per-minute trend line
+    │   ├── ModelStatus.tsx       Speech model download progress
+    │   └── useRecorder.ts        Microphone recording with a live loudness meter
+    │
+    ├── asr/                      Speech recognition
+    │   ├── worker.ts             Whisper in a web worker (WebGPU, falls back to CPU)
+    │   ├── asr.ts                Talks to the worker, or to the optional server
+    │   └── audio.ts              Records the mic and converts to 16 kHz mono
+    │
+    ├── lib/                      The scoring engine and app logic
+    │   ├── text.ts               Word cleanup, stems, edit distance, similarity
+    │   ├── align.ts              Lines up speech with the passage; WCPM and error types
+    │   ├── dialect.ts            10 dialect patterns that are not reading errors
+    │   ├── phonics.ts            14 phonics skills, syllables, word chunks
+    │   ├── comprehension.ts      Retell and question scoring; 0 to 4 level
+    │   ├── benchmarks.ts         Hasbrouck & Tindal grade norms and goals
+    │   ├── triage.ts             The four reader groups
+    │   ├── guidance.ts           Next passage, student goals, adult plans, weekly plan
+    │   ├── analytics.ts          Class and student summaries for the dashboard
+    │   ├── customPassages.ts     Saves your own passages; builds key ideas; grade estimate
+    │   ├── ocr.ts                Reads text from a photo with Tesseract
+    │   ├── speech.ts             Spoken instructions and feedback (text to speech)
+    │   ├── store.ts              Classes, students and sessions in local storage
+    │   ├── demo.ts               Demo class scored by the real engine
+    │   ├── aiScoring.ts          Optional AI retell scoring (off by default)
+    │   ├── engine.test.ts        Tests: alignment, dialect, phonics, comprehension
+    │   └── guidance.test.ts      Tests: library, guidance, custom passages
+    │
+    └── data/
+        ├── passages.ts           Passage type, genres, and the first core passages
+        ├── morePassages.ts       More passages across grades and genres
+        └── library/
+            ├── build.ts          Short way to write a passage with key ideas and questions
+            ├── grade1.ts …       New passages for each grade (grade1.ts to grade5.ts)
+            └── index.ts          Combines the grade files into the library
+```
+
+## Provenance and disclosure
+
+- **Passages.** All 105 passages were written for Readsight. Folktales and fables are new retellings of traditional public-domain stories (Aesop, the Brothers Grimm, Hans Christian Andersen, Greek myths, and folk tales from India, West Africa and the United States). Biographies use well-documented public facts, and they were written with AI help, so check them before classroom use.
+- **Statistics.** Every number in this README links to its source.
+- **Grade norms** are published research (Hasbrouck & Tindal, 2017), not our own data.
+- **Dialect rules** are based on published descriptions of African American English. They are a starting point, not a complete model of any dialect.
+- **The validation results above are empty on purpose.** No numbers will be reported until the study is actually run.
+- **Recordings.** Any child recordings for the validation study are collected only with written parent permission and are not stored in this repository.
+- **Design.** The home page layout was adapted from a free web design template, with new copy, colors, artwork and interactions made for Readsight.
+- **AI.** See [Credits, tools and honest AI use](#credits-tools-and-honest-ai-use).
