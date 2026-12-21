@@ -1,6 +1,6 @@
 # Validation study
 
-The goal is to show that ReadAloud Coach scores children the way a trained person would, and that it does not count dialect pronunciations as reading errors.
+The goal is to show that Readsight scores children the way a trained person would, and that it does not count dialect pronunciations as reading errors.
 
 ## 1. Collect recordings
 

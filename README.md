@@ -1,6 +1,6 @@
-# ReadAloud Coach
+# Readsight
 
-**Most reading tools tell teachers how fast a kid reads. ReadAloud Coach tells them whether the kid understood it, and why they stumbled, and it's built to be fair to the voices of Detroit kids.**
+**Most reading tools tell teachers how fast a kid reads. Readsight tells them whether the kid understood it, and why they stumbled, and it's built to be fair to the voices of Detroit kids.**
 
 A child reads a short passage aloud on a school Chromebook, then retells it and answers two questions. In about three minutes the teacher learns:
 
