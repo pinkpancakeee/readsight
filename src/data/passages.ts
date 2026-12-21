@@ -24,6 +24,7 @@ export interface Passage {
 }
 
 import { MORE_PASSAGES } from './morePassages';
+import { LIBRARY } from './library';
 import { customPassages } from '../lib/customPassages';
 
 const CORE_PASSAGES: Passage[] = [
@@ -191,7 +192,7 @@ const CORE_PASSAGES: Passage[] = [
 ];
 
 /** All passages, sorted by grade then title. */
-export const PASSAGES: Passage[] = [...CORE_PASSAGES, ...MORE_PASSAGES].sort((a, b) => a.grade - b.grade || a.title.localeCompare(b.title));
+export const PASSAGES: Passage[] = [...CORE_PASSAGES, ...MORE_PASSAGES, ...LIBRARY].sort((a, b) => a.grade - b.grade || a.title.localeCompare(b.title));
 
 export function wordCount(p: Passage): number {
   return p.text.split(/\s+/).filter(Boolean).length;
