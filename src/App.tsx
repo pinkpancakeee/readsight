@@ -6,6 +6,7 @@ import { TeacherHome } from './pages/TeacherHome';
 import { ClassDashboard } from './pages/ClassDashboard';
 import { StudentDetail } from './pages/StudentDetail';
 import { Lab } from './pages/Lab';
+import { Library, PassageDetail } from './pages/Library';
 
 export function App() {
   return (
@@ -14,7 +15,8 @@ export function App() {
         <Link to="/" className="logo"><span>📖</span> Readsight</Link>
         <nav className="row small">
           <Link to="/student">Student</Link>
-          <Link to="/teacher">Teacher</Link>
+          <Link to="/library">Library</Link>
+          <Link to="/teacher">Teachers and tutors</Link>
           <Link to="/lab">Validation lab</Link>
         </nav>
       </header>
@@ -26,6 +28,8 @@ export function App() {
         <Route path="/teacher" element={<TeacherHome />} />
         <Route path="/teacher/class/:classId" element={<ClassDashboard />} />
         <Route path="/teacher/class/:classId/student/:studentId" element={<StudentDetail />} />
+        <Route path="/library" element={<Library />} />
+        <Route path="/library/:id" element={<PassageDetail />} />
         <Route path="/lab" element={<Lab />} />
       </Routes>
     </HashRouter>
