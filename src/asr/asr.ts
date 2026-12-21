@@ -40,7 +40,13 @@ class Asr {
         p?.resolve(toWords(m.chunks));
       } else if (m.type === 'error') {
         if (m.id !== undefined) { this.pending.get(m.id)?.reject(new Error(m.message)); this.pending.delete(m.id); }
-        else { this.set({ status: 'error', error: m.message }); this.worker = null; }
+        else {
+          this.set({ status: 'error', error: m.message });
+          this.pending.forEach((p) => p.reject(new Error(m.message)));
+          this.pending.clear();
+          this.worker?.terminate();
+          this.worker = null;
+        }
       }
     };
     this.worker.postMessage({ type: 'load', model });
