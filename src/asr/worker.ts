@@ -6,7 +6,11 @@
 import { env, pipeline, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
 // Serve the ONNX runtime from our own site instead of a CDN, so school web
 // filters that block CDNs do not break speech recognition.
-const ORT = new URL(`${import.meta.env.BASE_URL}ort/`, self.location.origin).href;
+// Built workers live in assets/, so ort/ is one level up. This keeps working
+// when the site is hosted under a sub-path (for example GitHub Pages).
+const ORT = import.meta.env.DEV
+  ? new URL('/ort/', self.location.origin).href
+  : new URL('../ort/', self.location.href).href;
 if (env.backends.onnx.wasm) {
   env.backends.onnx.wasm.wasmPaths = { mjs: `${ORT}ort-wasm-simd-threaded.asyncify.mjs`, wasm: `${ORT}ort-wasm-simd-threaded.asyncify.wasm` };
 }

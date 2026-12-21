@@ -86,3 +86,9 @@ It is a static site. On Vercel, import the repository and keep the Vite defaults
 ## AI use
 
 Built with help from Claude Code (Anthropic), as allowed and encouraged by ConstructEd 2026's rules.
+
+## Website
+
+The home page is a kid-friendly genre slider (Stories, Facts, Heroes, Fables, Poems) followed by how it works, the four reader groups, dialect fairness, and the passage library.
+
+To put it online with GitHub Pages: make the repository public, open **Settings → Pages**, set **Source** to **GitHub Actions**, then merge to `main`. The workflow in `.github/workflows/pages.yml` tests, builds and deploys the site to `https://<owner>.github.io/readsight/`.
