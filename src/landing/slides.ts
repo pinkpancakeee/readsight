@@ -9,7 +9,7 @@ export interface Slide {
   word: string;
   color: string;
   accent: string;
-  passage: { id: string; title: string; grade: number; text: string; tricky: string };
+  passage: { id: string; title: string; grade: number; text: string; tricky: string; wcpm: number };
   pieces: Piece[];
 }
 
@@ -26,27 +26,27 @@ const LAYOUT = (k: PieceKind[], corners: PieceKind[], white: number[] = []): Pie
 export const SLIDES: Slide[] = [
   {
     key: 'fiction', tab: 'Fiction', word: 'Stories', color: '#C2B0DC', accent: '#6E4FB8',
-    passage: { id: 'snow-day', grade: 2, title: 'The Big Snow Day', text: 'When Jalen woke up, the window was white. Snow was falling fast and the street was quiet.', tricky: 'quiet' },
+    passage: { id: 'snow-day', grade: 2, title: 'The Big Snow Day', text: 'When Jalen woke up, the window was white. Snow was falling fast and the street was quiet.', tricky: 'falling', wcpm: 72 },
     pieces: LAYOUT(['star', 'moon', 'letter:A', 'heart', 'letter:?'], ['star', 'moon'], [2, 4]),
   },
   {
     key: 'nonfiction', tab: 'Nonfiction', word: 'Facts', color: '#9ED3B6', accent: '#2F7D55',
-    passage: { id: 'bees', grade: 3, title: 'How Bees Make Honey', text: 'Honey bees are busy insects. They live together in a home called a hive.', tricky: 'insects' },
+    passage: { id: 'bees', grade: 3, title: 'How Bees Make Honey', text: 'Honey bees are busy insects. They live together in a home called a hive.', tricky: 'insects', wcpm: 91 },
     pieces: LAYOUT(['leaf', 'sun', 'letter:b', 'leaf', 'bubble'], ['sun', 'leaf'], [2]),
   },
   {
     key: 'biography', tab: 'Biography', word: 'Heroes', color: '#F2CF72', accent: '#A86E0C',
-    passage: { id: 'mae-jemison', grade: 3, title: 'Mae Jemison Reaches for the Stars', text: 'When Mae Jemison was a little girl in Chicago, she loved to look up at the stars.', tricky: 'Chicago' },
+    passage: { id: 'mae-jemison', grade: 3, title: 'Mae Jemison Reaches for the Stars', text: 'When Mae Jemison was a little girl in Chicago, she loved to look up at the stars.', tricky: 'Chicago', wcpm: 86 },
     pieces: LAYOUT(['star', 'crown', 'pencil', 'star', 'letter:Z'], ['star', 'crown'], [4]),
   },
   {
     key: 'folktale', tab: 'Folktales', word: 'Fables', color: '#F2AFC0', accent: '#B8436A',
-    passage: { id: 'lion-mouse', grade: 2, title: 'The Lion and the Mouse', text: 'A lion was sleeping in the sun when a little mouse ran across his nose.', tricky: 'across' },
+    passage: { id: 'lion-mouse', grade: 2, title: 'The Lion and the Mouse', text: 'A lion was sleeping in the sun when a little mouse ran across his nose.', tricky: 'little', wcpm: 68 },
     pieces: LAYOUT(['crown', 'heart', 'letter:m', 'leaf', 'moon'], ['moon', 'heart'], [2]),
   },
   {
     key: 'poetry', tab: 'Poetry', word: 'Poems', color: '#9FC3EE', accent: '#2D62B5',
-    passage: { id: 'rain-roof', grade: 1, title: 'Rain on the Roof', text: 'Tap, tap, tap, the rain is here. It drips on the roof and the window, too.', tricky: 'drips' },
+    passage: { id: 'rain-roof', grade: 1, title: 'Rain on the Roof', text: 'Tap, tap, tap, the rain is here. It drips on the roof and the window, too.', tricky: 'window', wcpm: 48 },
     pieces: LAYOUT(['note', 'heart', 'letter:r', 'star', 'bubble'], ['note', 'star'], [2]),
   },
 ];
