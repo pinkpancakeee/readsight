@@ -90,7 +90,7 @@ export function Home() {
         <section className="lp-sec" aria-labelledby="lib">
           <span className="lp-eyebrow">The passage library</span>
           <h2 id="lib">{PASSAGES.length} passages for grades 1 to 5.</h2>
-          <p className="lp-lede">Stories, facts, heroes, fables and poems. Browse by grade or genre, listen to any passage, and assign it to a class in one tap.</p>
+          <p className="lp-lede">Stories, facts, heroes, fables and poems. Browse by grade or genre, listen to any passage, and assign it in one tap. Or use your own: paste the text, or snap a photo of a book page.</p>
           <div className="lp-grades">
             {perGrade.map((n, k) => (
               <Link key={k} to={`/library?grade=${k + 1}`} className="lp-grade" style={{ background: GRADE_COLORS[k] }}>
@@ -102,6 +102,7 @@ export function Home() {
             {SLIDES.map((s) => (
               <Link key={s.key} to={`/library?genre=${s.key}`} className="lp-genre"><i style={{ background: s.accent }} />{s.tab}</Link>
             ))}
+            <Link to="/library/new" className="lp-genre lp-own">+ Add your own text</Link>
           </div>
         </section>
 

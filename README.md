@@ -92,3 +92,7 @@ Built with help from Claude Code (Anthropic), as allowed and encouraged by Const
 The home page is a kid-friendly genre slider (Stories, Facts, Heroes, Fables, Poems) followed by how it works, the four reader groups, dialect fairness, and the passage library.
 
 To put it online with GitHub Pages: make the repository public, open **Settings → Pages**, set **Source** to **GitHub Actions**, then merge to `main`. The workflow in `.github/workflows/pages.yml` tests, builds and deploys the site to `https://<owner>.github.io/readsight/`.
+
+## Your own passages
+
+Teachers, tutors and parents can add their own text from **Library → Add your own text**: paste it, upload a .txt file, or take a photo of a book page. Photos are read in the browser with Tesseract (files self-hosted in `public/ocr` by `scripts/copy-ocr.mjs`), so the image never leaves the device. Readsight suggests a grade level, builds key ideas for the retell check (editable), and lets the adult add up to two questions. Custom passages are saved in this browser (`readsight-passages-v1`).

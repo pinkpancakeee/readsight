@@ -5,7 +5,7 @@ import { classTroubleWords, skillGroups, summarize, type StudentSummary } from '
 import { GROUPS, type Group } from '../lib/triage';
 import { store } from '../lib/store';
 import { weeklyPlan } from '../lib/guidance';
-import { PASSAGES, passageById } from '../data/passages';
+import { allPassages, passageById } from '../data/passages';
 import { useStore } from './useStore';
 
 const PLAN_ICONS = { 'one-on-one': '👂', 'small-group': '👥', 'whole-class': '🧑‍🏫', 'move-up': '🚀', due: '📅', 'not-started': '🆕' } as const;
@@ -66,7 +66,7 @@ export function ClassDashboard() {
             <option value="">Recommend for each student</option>
             {[1, 2, 3, 4, 5].map((g) => (
               <optgroup key={g} label={`Grade ${g}`}>
-                {PASSAGES.filter((p) => p.grade === g).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                {allPassages().filter((p) => p.grade === g).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
               </optgroup>
             ))}
           </select>
@@ -76,7 +76,7 @@ export function ClassDashboard() {
 
       <div className="card">
         <h2>This week's groups</h2>
-        <p className="muted small">Fluency is measured against Hasbrouck and Tindal grade norms. Understanding comes from each student's retell and two questions.</p>
+        <p className="muted small">Fluency is measured against Hasbrouck and Tindal grade norms. Understanding comes from each student's retell and the passage's questions.</p>
         <div className="quad">
           <div />
           <div className="axis">Understands the story</div>

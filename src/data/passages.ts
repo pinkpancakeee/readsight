@@ -24,6 +24,7 @@ export interface Passage {
 }
 
 import { MORE_PASSAGES } from './morePassages';
+import { customPassages } from '../lib/customPassages';
 
 const CORE_PASSAGES: Passage[] = [
   {
@@ -196,6 +197,15 @@ export function wordCount(p: Passage): number {
   return p.text.split(/\s+/).filter(Boolean).length;
 }
 
+/** Built-in passages plus the ones added in this browser by a teacher, tutor or parent. */
+export function allPassages(): Passage[] {
+  return [...PASSAGES, ...customPassages()];
+}
+
+export function isCustom(p: Passage): boolean {
+  return (p as { custom?: boolean }).custom === true;
+}
+
 export function passageById(id: string): Passage | undefined {
-  return PASSAGES.find((p) => p.id === id);
+  return PASSAGES.find((p) => p.id === id) ?? customPassages().find((p) => p.id === id);
 }

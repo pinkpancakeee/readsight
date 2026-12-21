@@ -178,3 +178,4 @@
   .lp-groups, .lp-steps { grid-template-columns: 1fr; }
   .lp-grades { grid-template-columns: repeat(2, 1fr); }
 }
+.lp-genre.lp-own { background: #21182c; color: #fff; border-color: #21182c; }
