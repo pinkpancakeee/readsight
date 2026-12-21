@@ -6,7 +6,7 @@ export function Home() {
       <div className="hero">
         <h1>Hear every reader. Every week.</h1>
         <p>
-          ReadAloud Coach listens to a child read, then checks whether they understood it.
+          Readsight listens to a child read, then checks whether they understood it.
           Teachers see who needs decoding help, who needs comprehension help, and why.
         </p>
       </div>

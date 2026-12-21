@@ -23,7 +23,7 @@ export interface Session {
 }
 
 interface DB { classes: ClassRoom[]; sessions: Session[] }
-const KEY = 'readaloud-coach-v1';
+const KEY = 'readsight-v1';
 
 function read(): DB {
   try {
