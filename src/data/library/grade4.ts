@@ -143,11 +143,11 @@ export const GRADE_4 = [
 
   p('what-i-will-be', 'What I Will Be', 4, 'poetry', `
     When people ask what I will be, I never have just one idea. Today I think I'll be a vet, and fix the paw of someone's pet.
-    Or maybe I will build a bridge that stretches over every ridge, with cables strung like giant strings to hold up trucks and buses and things.
+    Or maybe I will build a bridge that stretches over every ridge, with cables strung like giant strings to hold up trucks and buses and things. I could be an artist too, and paint the city red and blue, with murals on the old brick walls that make you smile in empty halls.
     I might become a chef who cooks the dishes found in Grandma's books, or be a pilot in the sky with clouds and eagles rushing by.
     Perhaps I'll be a scientist who finds a planet no one's missed, or teach a class of kids like me to read, to count, to wonder, see.
     My mom says, "You can change your mind. There are so many paths to find." So for right now, I think I'll be the very best of curious me.`,
-    [['*A child imagines many jobs they could have', 'job|be|will be'], ['A vet who helps pets', 'vet|pet'], ['A bridge builder', 'bridge'], ['A chef or a pilot', 'chef|pilot'], ['A scientist or teacher', 'scientist|teach'], ['Mom says you can change your mind', 'change your mind|curious']],
+    [['*A child imagines many jobs they could have', 'job|vet|chef|pilot'], ['A vet who helps pets', 'vet|pet'], ['A bridge builder', 'bridge'], ['A chef or a pilot', 'chef|pilot'], ['A scientist or teacher', 'scientist|teach'], ['Mom says you can change your mind', 'change your mind|curious']],
     [['What would the child fix as a vet?', 'paw|pet'], ['What does the last line, "the very best of curious me," mean?', 'curious|learn|now|myself|wonder|explore|change']]),
 
   p('old-oak', 'The Old Oak Tree', 4, 'poetry', `
