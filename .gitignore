@@ -6,3 +6,4 @@ dist
 validation/__pycache__
 public/ort
 public/ocr
+*.tsbuildinfo
