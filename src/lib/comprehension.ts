@@ -50,7 +50,8 @@ export function scoreComprehension(passage: Passage, retell: string, answers: st
 export function combine(ideas: IdeaResult[], questions: QuestionResult[], scorer: 'rules' | 'ai'): ComprehensionResult {
   const retellPct = ideas.length ? ideas.filter((i) => i.found).length / ideas.length : 0;
   const questionPct = questions.length ? questions.filter((q) => q.correct).length / questions.length : 0;
-  const pct = 0.6 * retellPct + 0.4 * questionPct;
+  // Passages a teacher adds may have no questions: then the retell is the whole score.
+  const pct = questions.length ? 0.6 * retellPct + 0.4 * questionPct : retellPct;
   const gotMain = ideas.some((i) => i.main && i.found);
   let level: ComprehensionResult['level'];
   if (pct === 0) level = 0;

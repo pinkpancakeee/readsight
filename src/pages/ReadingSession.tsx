@@ -63,8 +63,8 @@ function Session() {
       intro: `Hi ${student?.nickname ?? 'friend'}! Today you will read a story out loud, then tell me about it. Ready?`,
       read: 'Tap the microphone and read the story out loud. Do your best. It is okay to make mistakes.',
       retell: 'Great reading! Now, tell me what that story was about. Tap the microphone when you are ready.',
-      q0: passage.questions[0].prompt,
-      q1: passage.questions[1].prompt,
+      q0: passage.questions[0]?.prompt,
+      q1: passage.questions[1]?.prompt,
     };
     const line = lines[step];
     if (line) speak(line);
@@ -99,8 +99,9 @@ function Session() {
     const { audio } = await rec.stop();
     const job = asr.transcribe(audio);
     if (step === 'read') { reading.current = job; setStep('retell'); }
-    else if (step === 'retell') { retell.current = job; setStep('q0'); }
-    else if (step === 'q0') { answers.current[0] = job; setStep('q1'); }
+    // Passages a teacher adds may have zero, one or two questions.
+    else if (step === 'retell') { retell.current = job; if (passage.questions.length > 0) setStep('q0'); else void score(); }
+    else if (step === 'q0') { answers.current[0] = job; if (passage.questions.length > 1) setStep('q1'); else void score(); }
     else if (step === 'q1') { answers.current[1] = job; void score(); }
   }
 
@@ -174,9 +175,9 @@ function Session() {
         <>
           <h1>{step === 'retell' ? 'Tell me about the story' : step === 'q0' ? 'Question 1' : 'Question 2'}</h1>
           <p className="prompt">
-            {step === 'retell' ? 'What happened? Tell me everything you remember!' : passage.questions[step === 'q0' ? 0 : 1].prompt}
+            {step === 'retell' ? 'What happened? Tell me everything you remember!' : passage.questions[step === 'q0' ? 0 : 1]?.prompt}
           </p>
-          <button className="btn ghost" onClick={() => speak(step === 'retell' ? 'Tell me what that story was about.' : passage.questions[step === 'q0' ? 0 : 1].prompt)}>🔊 Hear it again</button>
+          <button className="btn ghost" onClick={() => speak(step === 'retell' ? 'Tell me what that story was about.' : passage.questions[step === 'q0' ? 0 : 1]?.prompt ?? '')}>🔊 Hear it again</button>
           <div style={{ height: 24 }} />
           {rec.recording && <div className="timebar"><div style={{ width: `${Math.min(100, (rec.elapsed / timeLimit) * 100)}%` }} /></div>}
           <MicButton rec={rec} onStart={startRecording} onStop={finishRecording} />

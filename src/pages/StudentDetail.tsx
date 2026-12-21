@@ -82,7 +82,7 @@ export function StudentDetail() {
           <div className="grid g4">
             <div className="card"><div className="muted small">Words correct per minute</div><div className="stat">{f.wcpm}</div><div className="small muted">Goal {sum.target}+ · <Sparkline values={sum.trend} target={sum.target} /></div></div>
             <div className="card"><div className="muted small">Accuracy</div><div className="stat">{Math.round(f.accuracy * 100)}%</div><div className="small muted">{f.errors} errors in {f.wordsAttempted} words · goal 95%+</div></div>
-            <div className="card"><div className="muted small">Understanding</div><div className="stat">{session.comprehension.level}/4</div><div className="small muted">{session.comprehension.ideas.filter((i) => i.found).length} of {session.comprehension.ideas.length} key ideas · {session.comprehension.questions.filter((q) => q.correct).length} of 2 questions</div></div>
+            <div className="card"><div className="muted small">Understanding</div><div className="stat">{session.comprehension.level}/4</div><div className="small muted">{session.comprehension.ideas.filter((i) => i.found).length} of {session.comprehension.ideas.length} key ideas{session.comprehension.questions.length ? ` · ${session.comprehension.questions.filter((q) => q.correct).length} of ${session.comprehension.questions.length} questions` : ""}</div></div>
             <div className="card"><div className="muted small">Dialect, not counted</div><div className="stat" style={{ color: 'var(--dialect)' }}>{f.dialectTags}</div><div className="small muted">Words that would be errors with standard scoring</div></div>
           </div>
 

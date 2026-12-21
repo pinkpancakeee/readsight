@@ -7,6 +7,7 @@ import { ClassDashboard } from './pages/ClassDashboard';
 import { StudentDetail } from './pages/StudentDetail';
 import { Lab } from './pages/Lab';
 import { Library, PassageDetail } from './pages/Library';
+import { AddPassage } from './pages/AddPassage';
 
 function TopBar() {
   const { pathname } = useLocation();
@@ -40,6 +41,8 @@ export function App() {
         <Route path="/teacher/class/:classId" element={<ClassDashboard />} />
         <Route path="/teacher/class/:classId/student/:studentId" element={<StudentDetail />} />
         <Route path="/library" element={<Library />} />
+        <Route path="/library/new" element={<AddPassage />} />
+        <Route path="/library/edit/:id" element={<AddPassage />} />
         <Route path="/library/:id" element={<PassageDetail />} />
         <Route path="/lab" element={<Lab />} />
       </Routes>
