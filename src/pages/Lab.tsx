@@ -27,10 +27,15 @@ export function Lab() {
     const out: Row[] = [];
     for (const file of Array.from(files)) {
       setBusy(`Transcribing ${file.name}…`);
-      const audio = await decodeTo16k(file);
-      const spoken = await asr.transcribe(audio.slice(0, 16000 * 60));
-      out.push(score(file.name, spoken));
-      setRows([...rows, ...out]);
+      try {
+        const audio = await decodeTo16k(file);
+        const spoken = await asr.transcribe(audio.slice(0, 16000 * 60));
+        out.push(score(file.name, spoken));
+        setRows([...rows, ...out]);
+      } catch (e) {
+        setBusy(`Could not score ${file.name}: ${e instanceof Error ? e.message : e}`);
+        return;
+      }
     }
     setBusy('');
   }

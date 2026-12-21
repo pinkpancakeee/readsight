@@ -11,7 +11,7 @@ export function App() {
   return (
     <HashRouter>
       <header className="top">
-        <Link to="/" className="logo"><span>📖</span> ReadAloud Coach</Link>
+        <Link to="/" className="logo"><span>📖</span> Readsight</Link>
         <nav className="row small">
           <Link to="/student">Student</Link>
           <Link to="/teacher">Teacher</Link>

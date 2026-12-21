@@ -4,3 +4,4 @@ dist
 .env.local
 .vercel
 validation/__pycache__
+public/ort

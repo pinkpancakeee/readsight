@@ -1,5 +1,5 @@
 /**
- * Original passages for grades 2 and 3, written for ReadAloud Coach.
+ * Original passages for grades 2 and 3, written for Readsight.
  * Each has key ideas for scoring the retell and two questions
  * (one literal, one inference). Keywords are matched by word stem.
  */

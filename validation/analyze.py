@@ -1,5 +1,5 @@
 """
-ReadAloud Coach validation study: compare app scoring with human scoring.
+Readsight validation study: compare app scoring with human scoring.
 
 Inputs (CSV):
   rater_a.csv, rater_b.csv  Human scoring sheets from the Validation lab
