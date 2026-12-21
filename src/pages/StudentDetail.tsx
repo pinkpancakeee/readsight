@@ -9,6 +9,7 @@ import { GROUPS } from '../lib/triage';
 import { store } from '../lib/store';
 import { passageById } from '../data/passages';
 import { useStore } from './useStore';
+import { adultPlan, genreLabel } from '../lib/guidance';
 
 const CYCLE: WordStatus[] = ['correct', 'substitution', 'omission', 'dialect'];
 
@@ -24,6 +25,7 @@ export function StudentDetail() {
   const passage = session ? passageById(session.passageId) : undefined;
   const f = session ? fluencyOf(session) : undefined;
   const profile = skillProfile(sum.sessions.slice(-3));
+  const plan = adultPlan(sum, cls);
 
   function override(w: WordResult) {
     if (!session) return;
@@ -44,6 +46,34 @@ export function StudentDetail() {
         </div>
         {sum.group && <p className="muted">Next step: {GROUPS[sum.group].action}</p>}
       </div>
+
+      {plan && (
+        <div className="card">
+          <div className="row spread">
+            <h2>Next steps</h2>
+            <span className={`pill ${plan.due ? 'tone-warn' : 'tone-good'}`}>{plan.due ? 'Due for a reading check now' : `Next check by ${plan.recheckOn.toLocaleDateString()}`}</span>
+          </div>
+          <p><strong>{plan.focus}</strong></p>
+          <ul>{plan.activities.map((a, i) => <li key={i}>{a}</li>)}</ul>
+          {plan.skills.length > 0 && (
+            <>
+              <h3>Phonics practice</h3>
+              <ul>{plan.skills.map((s) => <li key={s.skill}><strong>{s.label}</strong> ({s.missed} of {s.seen} missed): {s.activity}</li>)}</ul>
+            </>
+          )}
+          {plan.missedIdeas.length > 0 && (
+            <>
+              <h3>Ideas they missed in the retell</h3>
+              <p className="small muted">Talk through these together, then ask the student to retell again.</p>
+              <ul>{plan.missedIdeas.map((m, i) => <li key={i}>{m}</li>)}</ul>
+            </>
+          )}
+          <div className="row spread" style={{ marginTop: 12 }}>
+            <div><span className="muted small">Read next</span><div><strong>{plan.next.title}</strong> <span className="muted small">{genreLabel(plan.next)} · Grade {plan.next.grade}</span></div></div>
+            <Link className="btn" to={`/read/${cls.id}/${studentId}?passage=${plan.next.id}`}>Start this reading</Link>
+          </div>
+        </div>
+      )}
 
       {!session && <div className="card">No reading checks yet. <Link to={`/read/${cls.id}/${studentId}`}>Start one</Link>.</div>}
 

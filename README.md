@@ -14,6 +14,15 @@ Built for ConstructEd 2026.
 
 ## Features
 
+**Passage library** (`#/library`)
+- 22 original passages for grades 1 to 5 in five genres: fiction, nonfiction, biography, folktales and fables, and poetry.
+- Filter by grade and genre, search by title, preview a passage, hear it read aloud, see the key ideas and questions Readsight checks.
+- Start a reading for any student, or a quick practice with no class (for tutors and parents), or assign the passage to a whole class.
+
+**Next steps after every reading**
+- Students get up to three spoken goals (practice words, a comprehension strategy, re-reading for fluency), their progress since last time, and a recommended next passage. It steps up a grade after an accurate, well-understood read and down when the text was too hard.
+- Teachers get a plan per student (focus, activities, phonics practice for their weakest skills, ideas missed in the retell, the next passage, and when to check again), plus a weekly class plan: 1-on-1 listening, small groups, whole-class words, who is ready to move up, and who is due for a check.
+
 **Students** (all instructions are spoken aloud)
 - Join with a 4-letter class code and tap their nickname, with no password.
 - Microphone and room-noise check.
@@ -72,7 +81,6 @@ It is a static site. On Vercel, import the repository and keep the Vite defaults
 ## Limits right now
 
 - Data is stored in one browser, which suits a classroom reading-station Chromebook. A shared database is planned for multi-device classes.
-- Passages: 6 original passages for grades 2 and 3.
 - AI comprehension scoring (`src/lib/aiScoring.ts`) is off by default; the rule-based scorer is used.
 
 ## AI use
