@@ -1,1 +1,80 @@
-# constructed-app
+# ReadAloud Coach
+
+**Most reading tools tell teachers how fast a kid reads. ReadAloud Coach tells them whether the kid understood it, and why they stumbled, and it's built to be fair to the voices of Detroit kids.**
+
+A child reads a short passage aloud on a school Chromebook, then retells it and answers two questions. In about three minutes the teacher learns:
+
+1. **Decoding**: words correct per minute (WCPM) and accuracy, against Hasbrouck and Tindal grade norms.
+2. **Why they stumbled**: each error is tagged with its phonics skill (vowel teams, silent letters, multisyllable words, and more).
+3. **Understanding**: which key ideas the child retold and whether they answered a literal and an inference question.
+
+Students then land in one of four groups: on track, reads fast but misses the meaning ("word callers"), understands but decodes slowly, or needs a 1-on-1 check-in.
+
+Built for ConstructEd 2026.
+
+## Features
+
+**Students** (all instructions are spoken aloud)
+- Join with a 4-letter class code and tap their nickname, with no password.
+- Microphone and room-noise check.
+- Read for up to 60 seconds, retell for up to 45 seconds, answer two questions by voice.
+- Effort-first celebration, then the passage in green (smooth) and yellow (practice) with no red X's.
+- Word coaching: **Hear it** (slow text-to-speech), **Break it down** (syllables and a phonics tip), **Try it** (say the word and get instant feedback).
+- Practice loop on their 3 trickiest words.
+
+**Teachers and tutors**
+- Four-group triage grid for the whole class.
+- Skill groups: students who share a phonics gap, with a teaching tip.
+- Class trouble words to review on the board.
+- Student pages: WCPM trend, error types on the passage, phonics skill profile, retell with key ideas checked off, and every "dialect, not error" decision.
+- Click any word to change its label. Totals update.
+- A demo class for exploring without recordings.
+
+**Fairness and privacy**
+- Dialect-fair scoring: pronunciations that match common African American English patterns (for example "dis" for "this", "tes" for "test", dropped -ed or -s, left-out "is") are not counted as reading errors. See `src/lib/dialect.ts`.
+- Comprehension is scored on ideas, not grammar.
+- Speech recognition (Whisper) runs inside the browser with transformers.js. No audio leaves the device or is saved.
+- Students are stored by nickname only, in the browser's local storage.
+
+**Validation lab** (`#/lab`)
+- Run the scorer on a set of recordings and export CSVs, then compare with two human raters using `validation/analyze.py`. See [validation/README.md](validation/README.md).
+
+## How the scoring works
+
+| Stage | File |
+| --- | --- |
+| Speech to text with word timestamps (Whisper in a web worker) | `src/asr/worker.ts` |
+| Word alignment, WCPM, substitutions, omissions, repeats, self-corrections, 3-second hesitations | `src/lib/align.ts` |
+| Dialect-fair check | `src/lib/dialect.ts` |
+| Phonics skill tagging and syllable chunking | `src/lib/phonics.ts` |
+| Retell and question scoring | `src/lib/comprehension.ts` |
+| Grade norms and four-group triage | `src/lib/benchmarks.ts`, `src/lib/triage.ts` |
+
+## Run it
+
+```bash
+npm install
+npm run dev       # http://localhost:5173
+npm test          # scoring engine tests
+npm run build     # static site in dist/
+```
+
+The first time a student reads, the browser downloads the Whisper model from Hugging Face (about 80 MB for `whisper-base.en`), then caches it.
+
+Options (set in `.env`):
+- `VITE_ASR_MODEL`: a different transformers.js Whisper model, for example `Xenova/whisper-tiny.en` for slower Chromebooks.
+- `VITE_ASR_SERVER_URL`: use the optional Faster-Whisper server in `server/` instead of in-browser recognition.
+
+## Deploy
+
+It is a static site. On Vercel, import the repository and keep the Vite defaults (build `npm run build`, output `dist`).
+
+## Limits right now
+
+- Data is stored in one browser, which suits a classroom reading-station Chromebook. A shared database is planned for multi-device classes.
+- Passages: 6 original passages for grades 2 and 3.
+- AI comprehension scoring (`src/lib/aiScoring.ts`) is off by default; the rule-based scorer is used.
+
+## AI use
+
+Built with help from Claude Code (Anthropic), as allowed and encouraged by ConstructEd 2026's rules.
