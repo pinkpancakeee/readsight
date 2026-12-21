@@ -1,24 +1,36 @@
 /**
- * Original passages for grades 2 and 3, written for Readsight.
+ * Original passages for grades 1 to 5, written for Readsight.
  * Each has key ideas for scoring the retell and two questions
  * (one literal, one inference). Keywords are matched by word stem.
  */
+export type Genre = 'fiction' | 'nonfiction' | 'biography' | 'folktale' | 'poetry';
+
+export const GENRES: Record<Genre, { label: string; emoji: string }> = {
+  fiction: { label: 'Fiction', emoji: '📖' },
+  nonfiction: { label: 'Nonfiction', emoji: '🔬' },
+  biography: { label: 'Biography', emoji: '🌟' },
+  folktale: { label: 'Folktales and fables', emoji: '🦊' },
+  poetry: { label: 'Poetry', emoji: '🎵' },
+};
+
 export interface Passage {
   id: string;
   title: string;
-  grade: 2 | 3;
-  genre: 'story' | 'information';
+  grade: 1 | 2 | 3 | 4 | 5;
+  genre: Genre;
   text: string;
   keyIdeas: { id: string; text: string; main?: boolean; keywords: string[] }[];
   questions: { id: string; kind: 'literal' | 'inference'; prompt: string; accept: string[] }[];
 }
 
-export const PASSAGES: Passage[] = [
+import { MORE_PASSAGES } from './morePassages';
+
+const CORE_PASSAGES: Passage[] = [
   {
     id: 'garden',
     title: 'The Garden on Elm Street',
     grade: 2,
-    genre: 'story',
+    genre: 'fiction',
     text:
       'There was an empty lot at the end of Elm Street. It was full of weeds and old cans. ' +
       'Nia and her grandpa looked at it every day on the way to the bus. ' +
@@ -46,7 +58,7 @@ export const PASSAGES: Passage[] = [
     id: 'bees',
     title: 'How Bees Make Honey',
     grade: 3,
-    genre: 'information',
+    genre: 'nonfiction',
     text:
       'Honey bees are busy insects. They live together in a home called a hive. ' +
       'A single hive can have thousands of bees, and each bee has a job. ' +
@@ -74,7 +86,7 @@ export const PASSAGES: Passage[] = [
     id: 'snow-day',
     title: 'The Big Snow Day',
     grade: 2,
-    genre: 'story',
+    genre: 'fiction',
     text:
       'When Jalen woke up, the window was white. Snow was falling fast and the street was quiet. ' +
       'Mom came in smiling. "No school today," she said. "It is a snow day!" ' +
@@ -100,7 +112,7 @@ export const PASSAGES: Passage[] = [
     id: 'belle-isle',
     title: 'A Day at Belle Isle',
     grade: 3,
-    genre: 'story',
+    genre: 'fiction',
     text:
       'Every summer, Amir\'s class takes a trip to Belle Isle, a park on an island in the Detroit River. ' +
       'This year, Amir was nervous because he did not like big crowds. ' +
@@ -126,7 +138,7 @@ export const PASSAGES: Passage[] = [
     id: 'pancakes',
     title: 'Saturday Pancakes',
     grade: 2,
-    genre: 'story',
+    genre: 'fiction',
     text:
       'Every Saturday, Dad makes pancakes. This week, Lily wanted to help. ' +
       'Dad gave her a big bowl. She cracked two eggs and only a little bit of shell fell in. ' +
@@ -152,7 +164,7 @@ export const PASSAGES: Passage[] = [
     id: 'cars',
     title: 'The Motor City',
     grade: 3,
-    genre: 'information',
+    genre: 'nonfiction',
     text:
       'Detroit is often called the Motor City. Long ago, most people traveled by horse or by train. ' +
       'In the early 1900s, car makers in Detroit found a faster way to build cars. ' +
@@ -176,6 +188,13 @@ export const PASSAGES: Passage[] = [
     ],
   },
 ];
+
+/** All passages, sorted by grade then title. */
+export const PASSAGES: Passage[] = [...CORE_PASSAGES, ...MORE_PASSAGES].sort((a, b) => a.grade - b.grade || a.title.localeCompare(b.title));
+
+export function wordCount(p: Passage): number {
+  return p.text.split(/\s+/).filter(Boolean).length;
+}
 
 export function passageById(id: string): Passage | undefined {
   return PASSAGES.find((p) => p.id === id);

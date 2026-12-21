@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { asr } from '../asr/asr';
 import { measureNoise } from '../asr/audio';
 import { ModelStatus } from '../components/ModelStatus';
@@ -11,26 +11,38 @@ import { scoreComprehension, type ComprehensionResult } from '../lib/comprehensi
 import { scoreComprehensionWithAi } from '../lib/aiScoring';
 import { speak, stopSpeaking } from '../lib/speech';
 import { store, uid, type Session } from '../lib/store';
-import { PASSAGES, type Passage } from '../data/passages';
+import { PASSAGES, passageById, type Passage } from '../data/passages';
+import { genreLabel, recommendNextPassage, studentNextSteps } from '../lib/guidance';
+import type { ClassRoom } from '../lib/store';
 
 type Step = 'intro' | 'mic' | 'read' | 'retell' | 'q0' | 'q1' | 'scoring' | 'results' | 'practice' | 'done';
 const READ_SECONDS = 60;
 const RETELL_SECONDS = 45;
 const ANSWER_SECONDS = 15;
 
-function pickPassage(classGrade: number, studentId: string): Passage {
-  const done = new Set(store.sessionsFor(studentId).map((s) => s.passageId));
-  const level = classGrade <= 2 ? 2 : 3;
-  const pool = PASSAGES.filter((p) => p.grade === level);
-  return pool.find((p) => !done.has(p.id)) ?? PASSAGES.find((p) => !done.has(p.id)) ?? pool[0];
+/** Passage chosen in the library, else the one the teacher assigned (if unread), else a recommendation. */
+function pickPassage(cls: ClassRoom, studentId: string, requested: string | null): Passage {
+  const history = store.sessionsFor(studentId);
+  const fromUrl = requested ? passageById(requested) : undefined;
+  if (fromUrl) return fromUrl;
+  const assigned = cls.assignedPassageId ? passageById(cls.assignedPassageId) : undefined;
+  if (assigned && !history.some((h) => h.passageId === assigned.id)) return assigned;
+  return recommendNextPassage(cls.grade, history);
 }
 
+/** Remount the session whenever the reader or passage changes. */
 export function ReadingSession() {
+  const loc = useLocation();
+  return <Session key={loc.pathname + loc.search} />;
+}
+
+function Session() {
   const { classId = '', studentId = '' } = useParams();
+  const [params] = useSearchParams();
   const nav = useNavigate();
   const cls = store.classById(classId);
   const student = cls?.students.find((s) => s.id === studentId);
-  const passage = useMemo(() => (cls ? pickPassage(cls.grade, studentId) : PASSAGES[0]), [cls, studentId]);
+  const passage = useMemo(() => (cls ? pickPassage(cls, studentId, params.get('passage')) : PASSAGES[0]), [cls, studentId, params]);
 
   const [step, setStep] = useState<Step>('intro');
   const [noise, setNoise] = useState<'checking' | 'ok' | 'loud' | null>(null);
@@ -199,16 +211,45 @@ export function ReadingSession() {
         }} />
       )}
 
-      {step === 'done' && (
-        <>
-          <div className="celebrate">🏆 All done, {student.nickname}!</div>
-          <p className="prompt">You worked hard today. See you next time!</p>
-          <button className="btn big" onClick={() => nav(`/student/${cls.code}`)}>Next reader</button>
-        </>
+      {step === 'done' && fluency && comp && (
+        <NextSteps
+          name={student.nickname}
+          steps={studentNextSteps(fluency, comp, store.sessionsFor(studentId), cls.grade)}
+          onRead={(id) => nav(`/read/${cls.id}/${studentId}?passage=${id}`)}
+          onNextReader={() => nav(`/student/${cls.code}`)}
+        />
       )}
 
       {coachWord && <WordCoach word={coachWord} onClose={() => setCoachWord(null)} />}
     </div>
+  );
+}
+
+function NextSteps({ name, steps, onRead, onNextReader }: {
+  name: string;
+  steps: ReturnType<typeof studentNextSteps>;
+  onRead: (passageId: string) => void;
+  onNextReader: () => void;
+}) {
+  useEffect(() => {
+    speak(`All done, ${name}! ${steps.progress ?? ''} Here are your next steps. ${steps.goals.map((g) => g.text).join(' ')}`);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      <div className="celebrate">🏆 All done, {name}!</div>
+      {steps.progress && <p className="prompt">{steps.progress}</p>}
+      <div className="card" style={{ textAlign: 'left', maxWidth: 620, margin: '0 auto' }}>
+        <h2>Your next steps</h2>
+        {steps.goals.map((g, i) => <p key={i} style={{ fontSize: '1.2rem' }}>{g.emoji} {g.text}</p>)}
+        <hr style={{ border: 0, borderTop: '1px solid var(--line)' }} />
+        <p className="muted small">Read next</p>
+        <div className="row spread">
+          <div><strong style={{ fontSize: '1.2rem' }}>{steps.next.title}</strong><div className="muted small">{genreLabel(steps.next)} · Grade {steps.next.grade}</div></div>
+          <button className="btn" onClick={() => onRead(steps.next.id)}>Read it now</button>
+        </div>
+      </div>
+      <div style={{ marginTop: 20 }}><button className="btn big secondary" onClick={onNextReader}>Next reader</button></div>
+    </>
   );
 }
 
