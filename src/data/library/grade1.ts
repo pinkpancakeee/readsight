@@ -7,7 +7,7 @@ export const GRADE_1 = [
     When she came in, she had just one mitten. "Oh no!" said Kim. She looked by the door. She looked on the steps.
     Then she went back to the snowman. The red mitten was on his hand! Kim laughed. "You can keep it for now," she said.
     "Your hand looks cold."`,
-    [['*Kim lost one of her mittens', 'mitten|lost|one'], ['She made a snowman', 'snowman'], ['She looked for it', 'looked'], ['The mitten was on the snowman', 'snowman|hand']],
+    [['*Kim lost one of her mittens', 'mitten|lost'], ['She made a snowman', 'snowman'], ['She looked for it', 'looked'], ['The mitten was on the snowman', 'snowman|hand']],
     [['What color were Kim\'s mittens?', 'red'], ['Why did Kim let the snowman keep the mitten?', 'cold|hand|funny|nice|kind']]),
 
   p('big-box', 'The Big Box', 1, 'fiction', `
