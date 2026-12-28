@@ -268,17 +268,7 @@ The first time someone reads, the browser downloads the Whisper model from Huggi
 
 **AI use**
 
-ConstructEd 2026 allows and encourages AI. I used **Claude Code** (Anthropic's AI coding assistant) as a coding and writing partner.
-
-| I did | Claude Code helped with |
-| --- | --- |
-| Came up with the idea from tutoring kids at Learn to Be and Kumon | Researching statistics and reading-assessment practice |
-| Decided who it is for and what it should do: fluency **and** understanding, dialect fairness, privacy | Writing the code for the app, scoring engine and tests |
-| Made the product decisions: the name, putting listening and help first, adding your own text, growing the library to 100+ passages | Drafting the passages, the questions, the spec, and this README |
-| Reviewed and merged every change | Testing in a headless browser and fixing bugs it found |
-| Running the validation study with real readers and human scoring | Designing the website from a free web template |
-
-Commits made with Claude Code are marked with a `Co-Authored-By: Claude` line, so the history shows exactly which changes it helped with.
+ConstructEd 2026 allows and encourages AI. I used **Claude Code** (Anthropic's AI coding assistant) as a coding partner.
 
 ## Repository map
 
