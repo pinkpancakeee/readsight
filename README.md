@@ -249,7 +249,7 @@ The first time someone reads, the browser downloads the Whisper model from Huggi
 | `VITE_ASR_MODEL` | A different Whisper model, for example `Xenova/whisper-tiny.en` for slower Chromebooks |
 | `VITE_ASR_SERVER_URL` | Send audio to your own Faster-Whisper server (`server/`) instead of running it in the browser |
 
-**Deploy:** import the repository in Vercel with the Vite preset (build command `npm run build`, output folder `dist`). Each push to `main` is then published. Because the site is only static files, any other static host works too.
+**Deploy:** import the repository in Vercel as a single project. `vercel.json` sets the Vite preset, build command and output folder, and each push to `main` is then published. The optional speech server in `server/` is left out (`.vercelignore`) because the site runs without it. Because the site is only static files, any other static host works too.
 
 **Run the validation analysis:** `python validation/analyze.py rater_a.csv rater_b.csv app_words.csv` (Python 3, no extra packages).
 
