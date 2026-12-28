@@ -6,7 +6,7 @@ Readsight is a browser app for grades 1 to 5. A child reads a short passage out 
 
 It is built for under-resourced classrooms: it is free, runs on an ordinary school Chromebook, needs no accounts for kids, and keeps every recording on the device.
 
-**Live site:** _coming soon: `https://pinkpancakeee.github.io/readsight/`_ <!-- replace with the real link once deployed -->
+**Live site:** https://readsightapp.vercel.app
 
 Built for **ConstructEd 2026**.
 
@@ -161,13 +161,13 @@ sequenceDiagram
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| App | React 19, TypeScript, React Router (hash routing) | Simple static site that runs anywhere, including GitHub Pages |
+| App | React 19, TypeScript, React Router (hash routing) | Simple static site that runs on any static host |
 | Build and tests | Vite 8, Vitest | Fast builds, fast unit tests for the scoring engine |
 | Speech recognition | Whisper via `@huggingface/transformers` + ONNX Runtime Web, in a Web Worker | Runs privately on the device; the page stays responsive |
 | Photo to text | Tesseract.js (English LSTM model), in a Web Worker | Reads book pages on the device; about 3 MB of language data |
 | Text to speech | Browser SpeechSynthesis | Free, built in, no network needed |
 | Storage | `localStorage` (`readsight-v1`, `readsight-passages-v1`) | No server, no accounts, data stays on the school device |
-| Hosting | GitHub Pages via GitHub Actions | Free; tests run before every deploy |
+| Hosting | Vercel | Free; publishes `main`. GitHub Actions runs the tests and build on every push to `main` |
 | Optional | FastAPI + Faster-Whisper server (`server/`) | For devices too slow to run Whisper themselves |
 
 ## Results
@@ -249,7 +249,7 @@ The first time someone reads, the browser downloads the Whisper model from Huggi
 | `VITE_ASR_MODEL` | A different Whisper model, for example `Xenova/whisper-tiny.en` for slower Chromebooks |
 | `VITE_ASR_SERVER_URL` | Send audio to your own Faster-Whisper server (`server/`) instead of running it in the browser |
 
-**Deploy to GitHub Pages:** make the repository public, open **Settings → Pages**, set **Source** to **GitHub Actions**, and push to `main`. The workflow tests, builds and publishes the site to `https://<owner>.github.io/readsight/`.
+**Deploy:** import the repository in Vercel with the Vite preset (build command `npm run build`, output folder `dist`). Each push to `main` is then published. Because the site is only static files, any other static host works too.
 
 **Run the validation analysis:** `python validation/analyze.py rater_a.csv rater_b.csv app_words.csv` (Python 3, no extra packages).
 
@@ -288,9 +288,9 @@ Every file and what it does:
 readsight/
 ├── index.html                    Page shell: title, description, icon
 ├── package.json                  Dependencies and scripts (dev, test, build)
-├── vite.config.ts                Build settings; relative paths so it works on GitHub Pages
+├── vite.config.ts                Build settings; relative paths so it works on any static host
 ├── tsconfig.json                 TypeScript settings
-├── .github/workflows/pages.yml   Tests, builds and deploys the site on every push to main
+├── .github/workflows/test.yml    Tests and builds the site on every push to main
 ├── docs/screenshots/             Images used in this README
 │
 ├── scripts/
