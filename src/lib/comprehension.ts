@@ -1,5 +1,6 @@
 /**
- * Comprehension scoring for the retell and the two questions.
+ * Comprehension scoring for the retell, the multiple-choice questions and the
+ * spoken questions.
  *
  * Each passage has key ideas written ahead of time, each with the words a
  * child might use to express it. The retell is scored on ideas, never on
@@ -8,10 +9,18 @@
  * when a server key is configured; this rule-based version always works offline.
  */
 import { stem } from './text';
-import type { Passage } from '../data/passages';
+import type { ChoiceKind, ChoiceQuestion, Passage } from '../data/passages';
 
 export interface IdeaResult { id: string; text: string; main: boolean; found: boolean; evidence?: string }
-export interface QuestionResult { id: string; prompt: string; kind: 'literal' | 'inference'; answer: string; correct: boolean }
+export interface QuestionResult {
+  id: string; prompt: string; kind: ChoiceKind; answer: string; correct: boolean;
+  /** how the child answered; older saved readings have no format and were all spoken */
+  format?: 'spoken' | 'choice';
+  /** a good answer, for feedback */
+  model?: string;
+  /** an adult changed the mark */
+  changed?: boolean;
+}
 
 export interface ComprehensionResult {
   ideas: IdeaResult[];
@@ -33,18 +42,38 @@ function containsPhrase(textStems: Set<string>, phrase: string): boolean {
   return stems(phrase).every((s) => textStems.has(s));
 }
 
-export function scoreComprehension(passage: Passage, retell: string, answers: string[]): ComprehensionResult {
+/** Marks one spoken answer by looking for any of the accepted words. */
+export function scoreSpokenAnswer(q: Passage['questions'][number], answer: string): QuestionResult {
+  const said = new Set(stems(answer));
+  return { id: q.id, prompt: q.prompt, kind: q.kind, format: 'spoken', answer, model: q.model, correct: q.accept.some((k) => containsPhrase(said, k)) };
+}
+
+/** Marks the multiple-choice answers. Questions the child never saw (no pick) are left out. */
+export function scoreChoices(passage: Passage, picks: string[]): QuestionResult[] {
+  return (passage.choices ?? []).flatMap((q, i) => (picks[i] === undefined ? [] : [{
+    id: q.id, prompt: q.prompt, kind: q.kind, format: 'choice' as const, answer: picks[i], model: q.answer, correct: picks[i] === q.answer,
+  }]));
+}
+
+/** The answer choices in a mixed order that stays the same for a given question. */
+export function shuffledChoices(passageId: string, q: ChoiceQuestion): string[] {
+  const hash = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  return [q.answer, ...q.wrong].map((text) => ({ text, at: hash(`${text}|${passageId}|${q.id}`) })).sort((a, b) => a.at - b.at).map((x) => x.text);
+}
+
+export function scoreComprehension(passage: Passage, retell: string, answers: string[], picks: string[] = []): ComprehensionResult {
   const retellStems = new Set(stems(retell));
   const ideas: IdeaResult[] = passage.keyIdeas.map((idea) => {
     const hit = idea.keywords.find((k) => containsPhrase(retellStems, k));
     return { id: idea.id, text: idea.text, main: !!idea.main, found: !!hit, evidence: hit };
   });
-  const questions: QuestionResult[] = passage.questions.map((q, i) => {
-    const ans = answers[i] ?? '';
-    const ansStems = new Set(stems(ans));
-    return { id: q.id, prompt: q.prompt, kind: q.kind, answer: ans, correct: q.accept.some((k) => containsPhrase(ansStems, k)) };
-  });
+  const questions = [...scoreChoices(passage, picks), ...passage.questions.map((q, i) => scoreSpokenAnswer(q, answers[i] ?? ''))];
   return combine(ideas, questions, 'rules');
+}
+
+/** An adult flips a question's mark, for example when a right answer used unexpected words. */
+export function flipQuestion(c: ComprehensionResult, id: string): ComprehensionResult {
+  return combine(c.ideas, c.questions.map((q) => (q.id === id ? { ...q, correct: !q.correct, changed: !q.changed } : q)), c.scorer);
 }
 
 export function combine(ideas: IdeaResult[], questions: QuestionResult[], scorer: 'rules' | 'ai'): ComprehensionResult {

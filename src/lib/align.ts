@@ -91,8 +91,13 @@ export function alignWords(target: string[], spoken: string[]): Op[] {
       else { cost[i][j] = ins; back[i][j] = 2; }
     }
   }
+  // The child may stop anywhere, so words after the stopping point cost nothing.
+  // Without this, a last word like "the" could match a later "the" and mark
+  // every word in between as skipped.
   const ops: Op[] = [];
-  let i = n;
+  let i = 0;
+  for (let k = 1; k <= n; k++) if (cost[k][m] < cost[i][m]) i = k;
+  for (let k = n; k > i; k--) ops.push({ kind: 'del', t: k - 1 });
   let j = m;
   while (i > 0 || j > 0) {
     const b = back[i][j];

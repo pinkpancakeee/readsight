@@ -29,6 +29,9 @@ export function AddPassage() {
   const [questions, setQuestions] = useState<{ prompt: string; accept: string }[]>(
     editing?.questions.map((q) => ({ prompt: q.prompt, accept: q.accept.join(', ') })) ?? [],
   );
+  const [choices, setChoices] = useState<{ prompt: string; answer: string; wrong: string }[]>(
+    editing?.choices?.map((q) => ({ prompt: q.prompt, answer: q.answer, wrong: q.wrong.join(', ') })) ?? [],
+  );
   const [busy, setBusy] = useState<{ pct: number; label: string } | null>(null);
   const [err, setErr] = useState('');
   const photoRef = useRef<HTMLInputElement>(null);
@@ -76,7 +79,12 @@ export function AddPassage() {
     const qs: Passage['questions'] = questions
       .filter((q) => q.prompt.trim() && q.accept.trim())
       .map((q, i) => ({ id: `q${i + 1}`, kind: 'literal', prompt: q.prompt.trim(), accept: q.accept.split(',').map((a) => a.trim()).filter(Boolean) }));
-    const p = makeCustomPassage({ id: editing?.id, title, grade: finalGrade, genre, text: cleanText(text), source, keyIdeas: shownIdeas, questions: qs });
+    const cs: Passage['choices'] = choices.flatMap((q, i) => {
+      const answer = q.answer.trim();
+      const wrong = [...new Set(q.wrong.split(',').map((w) => w.trim()))].filter((w) => w && w !== answer);
+      return q.prompt.trim() && answer && wrong.length ? [{ id: `c${i + 1}`, kind: 'literal' as const, prompt: q.prompt.trim(), answer, wrong }] : [];
+    });
+    const p = makeCustomPassage({ id: editing?.id, title, grade: finalGrade, genre, text: cleanText(text), source, keyIdeas: shownIdeas, questions: qs, choices: cs });
     saveCustomPassage(p);
     nav(`/library/${p.id}`);
   }
@@ -182,7 +190,28 @@ export function AddPassage() {
             </div>
           ))}
 
-          <h3 style={{ marginTop: 8 }}>Questions (optional)</h3>
+          <h3 style={{ marginTop: 8 }}>Multiple-choice questions (optional)</h3>
+          <p className="muted small" style={{ margin: 0 }}>Kids tap an answer and find out right away if it's right. Separate the wrong choices with commas.</p>
+          {choices.map((q, i) => {
+            const edit = (patch: Partial<typeof q>) => setChoices(choices.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+            return (
+              <div key={i} className="idea-row three">
+                <label className="small" style={{ fontWeight: 500 }}>Question {i + 1}
+                  <input value={q.prompt} onChange={(e) => edit({ prompt: e.target.value })} placeholder="What did Maya find?" />
+                </label>
+                <label className="small" style={{ fontWeight: 500 }}>Right choice
+                  <input value={q.answer} onChange={(e) => edit({ answer: e.target.value })} placeholder="A turtle" />
+                </label>
+                <label className="small" style={{ fontWeight: 500 }}>Wrong choices
+                  <input value={q.wrong} onChange={(e) => edit({ wrong: e.target.value })} placeholder="A frog, A fish" />
+                </label>
+                <button className="btn ghost" onClick={() => setChoices(choices.filter((_, j) => j !== i))}>Remove</button>
+              </div>
+            );
+          })}
+          {choices.length < 4 && <div><button className="btn secondary" onClick={() => setChoices([...choices, { prompt: '', answer: '', wrong: '' }])}>Add a multiple-choice question</button></div>}
+
+          <h3 style={{ marginTop: 8 }}>Spoken questions (optional)</h3>
           <p className="muted small" style={{ margin: 0 }}>Add up to two questions. Readsight reads each one aloud and checks the answer for any of the words you list.</p>
           {questions.map((q, i) => (
             <div key={i} className="idea-row">
@@ -195,7 +224,7 @@ export function AddPassage() {
               <button className="btn ghost" onClick={() => setQuestions(questions.filter((_, j) => j !== i))}>Remove</button>
             </div>
           ))}
-          {questions.length < 2 && <div><button className="btn secondary" onClick={() => setQuestions([...questions, { prompt: '', accept: '' }])}>Add a question</button></div>}
+          {questions.length < 2 && <div><button className="btn secondary" onClick={() => setQuestions([...questions, { prompt: '', accept: '' }])}>Add a spoken question</button></div>}
         </div>
       )}
 

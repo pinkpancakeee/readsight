@@ -11,13 +11,13 @@ import { useStore } from './useStore';
 const GRADES = [1, 2, 3, 4, 5] as const;
 
 /** Browse every passage by grade and genre. Filters live in the URL so links can be shared. */
-function PassageCard({ p }: { p: Passage }) {
+function PassageCard({ p, reader, done }: { p: Passage; reader?: string; done?: boolean }) {
   return (
-    <Link to={`/library/${p.id}`} className="card passage-card">
+    <Link to={reader ? `/read/${reader}?passage=${p.id}` : `/library/${p.id}`} className="card passage-card">
       <div className="muted small">{genreLabel(p)}{isCustom(p) ? ` · Grade ${p.grade}` : ''}</div>
       <h3>{p.title}</h3>
       <p className="muted small">{p.text.slice(0, 90)}…</p>
-      <div className="small muted">{wordCount(p)} words</div>
+      <div className="small muted">{wordCount(p)} words{done && <span className="pill tone-good" style={{ marginLeft: 8 }}>✓ Finished</span>}</div>
     </Link>
   );
 }
@@ -28,6 +28,13 @@ export function Library() {
   const grade = params.get('grade') ? Number(params.get('grade')) : undefined;
   const genre = (params.get('genre') as Genre | null) ?? undefined;
   const q = params.get('q') ?? '';
+
+  // A student choosing their own story: cards open the reading, and finished stories are marked.
+  const [readerClass, readerId] = (params.get('reader') ?? '').split('/');
+  const student = store.classById(readerClass)?.students.find((s) => s.id === readerId);
+  const reader = student ? `${readerClass}/${readerId}` : undefined;
+  const finished = new Set(student ? store.sessionsFor(readerId).map((s) => s.passageId) : []);
+  const card = (p: Passage) => <PassageCard key={p.id} p={p} reader={reader} done={finished.has(p.id)} />;
 
   function set(key: string, value?: string) {
     const next = new URLSearchParams(params);
@@ -43,10 +50,11 @@ export function Library() {
     <div className="wrap grid">
       <div className="row spread" style={{ alignItems: 'flex-end' }}>
         <div style={{ flex: '1 1 280px' }}>
-          <h1>Passage library</h1>
-          <p className="muted" style={{ margin: 0 }}>{PASSAGES.length} original passages for grades 1 to 5, or add your own. Each has key ideas so Readsight can check understanding, not just speed.</p>
+          {student && <Link to={`/me/${reader}`} className="small">← My page</Link>}
+          <h1>{student ? `Pick a story, ${student.nickname}` : 'Passage library'}</h1>
+          <p className="muted" style={{ margin: 0 }}>{student ? 'Tap a story to read it. A check mark means you already finished it.' : `${PASSAGES.length} original passages for grades 1 to 5, or add your own. Each has key ideas so Readsight can check understanding, not just speed.`}</p>
         </div>
-        <Link to="/library/new" className="btn">+ Add your own text</Link>
+        {!student && <Link to="/library/new" className="btn">+ Add your own text</Link>}
       </div>
       <div className="card grid" style={{ gap: 12 }}>
         <div className="row">
@@ -66,7 +74,7 @@ export function Library() {
       {mine.length > 0 && (
         <section>
           <h2>My passages</h2>
-          <div className="grid g4">{mine.map((p) => <PassageCard key={p.id} p={p} />)}</div>
+          <div className="grid g4">{mine.map(card)}</div>
         </section>
       )}
       {list.length === 0 && mine.length === 0 && <div className="card muted">No passages match. Try another grade or genre.</div>}
@@ -74,7 +82,7 @@ export function Library() {
         <section key={g}>
           <h2>Grade {g}</h2>
           <div className="grid g4">
-            {list.filter((p) => p.grade === g).map((p) => <PassageCard key={p.id} p={p} />)}
+            {list.filter((p) => p.grade === g).map(card)}
           </div>
         </section>
       ))}
@@ -127,12 +135,18 @@ export function PassageDetail() {
             <h2>What Readsight checks</h2>
             <p className="muted small">Key ideas a good retell includes (main ideas are marked):</p>
             <ul>{p.keyIdeas.map((k) => <li key={k.id}>{k.text}{k.main ? <span className="pill tone-good" style={{ marginLeft: 6 }}>main idea</span> : null}</li>)}</ul>
+            {p.choices && p.choices.length > 0 && (
+              <>
+                <p className="muted small">Multiple choice:</p>
+                <ul>{p.choices.map((q) => <li key={q.id}>{q.prompt} <span className="muted small">Answer: {q.answer}</span></li>)}</ul>
+              </>
+            )}
             {p.questions.length > 0 ? (
               <>
-                <p className="muted small">Questions:</p>
+                <p className="muted small">Spoken questions:</p>
                 <ul>{p.questions.map((q) => <li key={q.id}>{q.prompt} <span className="muted small">({q.kind})</span></li>)}</ul>
               </>
-            ) : <p className="muted small">No questions: the retell is the whole understanding check.</p>}
+            ) : !p.choices?.length && <p className="muted small">No questions: the retell is the whole understanding check.</p>}
           </div>
         </div>
         <div className="card grid">

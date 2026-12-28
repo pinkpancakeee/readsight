@@ -137,7 +137,7 @@ export function estimateGrade(text: string): 1 | 2 | 3 | 4 | 5 {
 
 export function makeCustomPassage(input: {
   id?: string; title: string; grade: 1 | 2 | 3 | 4 | 5; genre: Genre; text: string; source: PassageSource;
-  keyIdeas?: Passage['keyIdeas']; questions?: Passage['questions'];
+  keyIdeas?: Passage['keyIdeas']; questions?: Passage['questions']; choices?: Passage['choices'];
 }): CustomPassage {
   const text = input.text.trim();
   const title = input.title.trim() || 'My passage';
@@ -145,6 +145,7 @@ export function makeCustomPassage(input: {
     id: input.id ?? newCustomId(), title, grade: input.grade, genre: input.genre, text,
     keyIdeas: input.keyIdeas?.length ? input.keyIdeas : buildKeyIdeas(title, text),
     questions: input.questions ?? [],
+    ...(input.choices?.length ? { choices: input.choices } : {}),
     custom: true, createdAt: new Date().toISOString(), source: input.source,
   };
 }

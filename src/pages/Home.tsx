@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { GenreHero } from '../landing/GenreHero';
 import { SLIDES } from '../landing/slides';
 import { PASSAGES } from '../data/passages';
+import { Avatar } from '../components/Avatar';
+import type { AvatarLook } from '../lib/avatar';
 import '../landing/landing.css';
 
 const GRADE_COLORS = ['#F2CF72', '#9ED3B6', '#C2B0DC', '#F2AFC0', '#9FC3EE'];
@@ -13,7 +15,7 @@ const STEPS = [
     icon: <g fill="#fff"><rect x="4" y="20" width="24" height="24" rx="7" /><rect x="36" y="20" width="24" height="24" rx="7" opacity=".7" /></g> },
   { title: 'Watch your speed grow', color: '#F2CF72', text: 'Every reading counts words correct per minute and compares it to the goal for your grade, so kids can see themselves get faster.',
     icon: <g><path d="M6 52 22 34l10 9 24-27" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M44 14h12v12" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g> },
-  { title: 'Tell it back', color: '#9ED3B6', text: '“What was it about?” Kids retell the story out loud, so a fast reader who missed the meaning gets help too.',
+  { title: 'Tell it back', color: '#9ED3B6', text: '“What was it about?” Kids retell the story and answer questions, and find out right away if they got it.',
     icon: <path d="M10 8h44a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H30L16 58l3-12h-9a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Z" fill="#fff" /> },
 ];
 
@@ -22,6 +24,21 @@ const GROUPS = [
   { title: 'Reads fast, misses meaning', text: 'The “word caller” a speed test calls fine. Gets retell practice instead.', color: '#F2CF72', ink: '#A86E0C', icon: <path d="M12 4v9M12 18v1" /> },
   { title: 'Understands, decoding is slow', text: 'Gets the story but stumbles on words. Practice targets their exact phonics gaps.', color: '#C2B0DC', ink: '#6E4FB8', icon: <path d="M4 12h4l3-6 3 12 3-6h3" /> },
   { title: 'Needs a check-in', text: 'Struggling on both. A grown-up listens one-on-one this week.', color: '#F2AFC0', ink: '#B8436A', icon: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /> },
+];
+
+const CREW: AvatarLook[] = [
+  { animal: 'fox', color: '#F29B5C', hat: 'headphones', extra: 'none', scene: 'plain' },
+  { animal: 'owl', color: '#6FA8E6', hat: 'wizard', extra: 'none', scene: 'space' },
+  { animal: 'bunny', color: '#EC8FA8', hat: 'bow', extra: 'none', scene: 'clouds' },
+  { animal: 'dragon', color: '#6CBF93', hat: 'none', extra: 'scarf', scene: 'meadow' },
+  { animal: 'bear', color: '#B98A63', hat: 'none', extra: 'shades', scene: 'ocean' },
+  { animal: 'unicorn', color: '#F6E3EC', hat: 'none', extra: 'none', scene: 'rainbow' },
+];
+
+const REWARDS = [
+  { title: 'Make a character', text: 'Kids pick an animal, a color and a place, then spend stars on hats, capes and more.', color: '#F2CF72' },
+  { title: 'Earn stars for trying', text: 'Most stars come from finishing, retelling and practicing, so every reader can earn them.', color: '#9ED3B6' },
+  { title: 'Win back tricky words', text: 'Missed words wait on the student page. Say one right and it is won back.', color: '#F2AFC0' },
 ];
 
 function Tick({ color = '#9ED3B6' }: { color?: string }) {
@@ -50,10 +67,19 @@ export function Home() {
           </div>
         </section>
 
+        <section className="lp-sec" style={{ paddingTop: 0 }} aria-labelledby="crew">
+          <span className="lp-eyebrow">For kids</span>
+          <h2 id="crew">A reader of their own,<br />and a reason to come back.</h2>
+          <div className="lp-crew">{CREW.map((look) => <Avatar key={look.animal} look={look} size={150} />)}</div>
+          <div className="lp-groups lp-three">
+            {REWARDS.map((r) => <div className="lp-group" key={r.title} style={{ background: r.color }}><h3>{r.title}</h3><p>{r.text}</p></div>)}
+          </div>
+        </section>
+
         <section className="lp-sec" style={{ paddingTop: 0 }} aria-labelledby="groups">
           <span className="lp-eyebrow">For teachers, tutors and parents</span>
           <h2 id="groups">Every reader lands in<br />one of four groups.</h2>
-          <p className="lp-lede">Speed and understanding together tell you what kind of help each child needs, and the dashboard turns that into a plan for the week.</p>
+          <p className="lp-lede">Speed and understanding together tell you what kind of help each child needs, and the dashboard turns that into a plan for the week. It also tracks every student's progress, missed words, finished passages and the class average.</p>
           <div className="lp-groups">
             {GROUPS.map((g) => (
               <div className="lp-group" key={g.title}>
