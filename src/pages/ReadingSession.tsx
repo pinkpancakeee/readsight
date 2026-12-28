@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { asr } from '../asr/asr';
-import { measureNoise } from '../asr/audio';
+import { isSilent, measureNoise } from '../asr/audio';
 import { ModelStatus } from '../components/ModelStatus';
 import { PassageView } from '../components/PassageView';
 import { useRecorder } from '../components/useRecorder';
@@ -62,6 +62,7 @@ function Session() {
   const [fluency, setFluency] = useState<FluencyResult | null>(null);
   const [comp, setComp] = useState<ComprehensionResult | null>(null);
   const [coachWord, setCoachWord] = useState<WordResult | null>(null);
+  const [unheard, setUnheard] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => { asr.load(); return () => stopSpeaking(); }, []);
@@ -101,10 +102,12 @@ function Session() {
     }
   }
 
-  async function startRecording() { stopSpeaking(); await rec.start(); }
+  async function startRecording() { stopSpeaking(); setUnheard(false); await rec.start(); }
 
   async function finishRecording() {
     const { audio } = await rec.stop();
+    // A silent recording can't be scored, so ask again now instead of after all the questions.
+    if (step === 'read' && isSilent(audio)) { notHeard(); return; }
     const job = asr.transcribe(audio);
     if (step === 'read') { reading.current = job; setStep('retell'); }
     else if (step === 'retell') { retell.current = job; toQuestions(); }
@@ -121,6 +124,17 @@ function Session() {
         speak(right ? "Yes! That's right." : `Not quite. ${q.model ? `A good answer is: ${q.model}` : 'Good try!'}`);
       }, () => { if (stillHere()) setAnswered(null); });
     }
+  }
+
+  /** Go back to the story and ask for another try. Nothing is saved, so it can't earn stars or lower an average. */
+  function notHeard() {
+    answers.current = [];
+    picks.current = [];
+    setAt(0);
+    setAnswered(null);
+    setUnheard(true);
+    setStep('read');
+    speak("I couldn't hear you. Check your microphone, then try reading again.");
   }
 
   /** After the retell come the tap questions, then the spoken ones. Passages an adult adds may have neither. */
@@ -148,6 +162,7 @@ function Session() {
     speak('Nice work! Let me check how you did.');
     try {
       const readWords = await reading.current!;
+      if (!readWords.length) { notHeard(); return; }
       const f = scoreReading(passage.text, readWords, { maxSeconds: READ_SECONDS });
       const retellText = (await retell.current!).map((w) => w.text).join(' ');
       const ans = await Promise.all(answers.current.map(async (p) => (await p).map((w) => w.text).join(' ')));
@@ -207,6 +222,7 @@ function Session() {
         <>
           <h1>{passage.title}</h1>
           <p className="muted">{rec.recording ? 'Reading… tap the button when you finish.' : 'Tap the microphone and read out loud.'}</p>
+          {unheard && !rec.recording && <p className="err" role="alert">I couldn't hear you. Check your microphone, then try reading again.</p>}
           <div className="passage">{passage.text}</div>
           {rec.recording && <div className="timebar"><div style={{ width: `${Math.min(100, (rec.elapsed / timeLimit) * 100)}%` }} /></div>}
           <MicButton rec={rec} onStart={startRecording} onStop={finishRecording} />

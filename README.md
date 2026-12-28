@@ -6,7 +6,7 @@ Readsight is a browser app for grades 1 to 5. A child reads a short passage out 
 
 It is built for under-resourced classrooms: it is free, runs on an ordinary school Chromebook, needs no accounts for kids, and keeps every recording on the device.
 
-**Live site:** https://readsightapp.vercel.app
+**Live site:** https://readsight-beta.vercel.app
 
 Built for **ConstructEd 2026**.
 

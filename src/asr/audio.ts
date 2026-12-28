@@ -74,3 +74,15 @@ export async function measureNoise(rec: Recorder, ms = 3000): Promise<number> {
   }
   return samples.reduce((a, b) => a + b, 0) / Math.max(samples.length, 1);
 }
+
+/** True when a recording has no sound loud enough to be a voice: a muted mic, or nobody spoke. */
+export function isSilent(audio: Float32Array): boolean {
+  const frame = SAMPLE_RATE / 20;
+  for (let i = 0; i < audio.length; i += frame) {
+    let sum = 0;
+    const end = Math.min(i + frame, audio.length);
+    for (let j = i; j < end; j++) sum += audio[j] * audio[j];
+    if (Math.sqrt(sum / (end - i)) > 0.004) return false;
+  }
+  return true;
+}
