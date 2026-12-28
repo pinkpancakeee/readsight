@@ -16,7 +16,7 @@ export function TeacherHome() {
   return (
     <div className="wrap">
       <div className="row spread">
-        <h1>Your classes</h1>
+        <h1>Your classes and readers</h1>
         <div className="row">
           <Link to="/library/new" className="btn ghost">+ Add your own text</Link>
           <button className="btn secondary" onClick={() => nav(`/teacher/class/${loadDemoClass()}`)}>Load demo class</button>
@@ -26,7 +26,7 @@ export function TeacherHome() {
         {classes.map((c) => (
           <Link key={c.id} to={`/teacher/class/${c.id}`} className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
             <h2>{c.name}</h2>
-            <p className="muted">Grade {c.grade} · {c.students.length} students · {store.sessions(c.id).length} reading checks</p>
+            <p className="muted">{c.home ? 'No class code needed' : `Grade ${c.grade}`} · {c.students.length} students · {store.sessions(c.id).length} reading checks</p>
             <span className="pill tone-good">Class code {c.code}</span>
           </Link>
         ))}
@@ -45,7 +45,7 @@ export function TeacherHome() {
             {[1, 2, 3, 4, 5].map((g) => <option key={g} value={g}>Grade {g}</option>)}
           </select>
         </label>
-        <label>Student nicknames (one per line, no full names)
+        <label>Student nicknames (one per line, no full names). You can skip this: students can add themselves with the class code.
           <textarea value={names} onChange={(e) => setNames(e.target.value)} placeholder={'Jay\nMia\nReader 3'} />
         </label>
         <button className="btn">Create class</button>

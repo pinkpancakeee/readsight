@@ -44,6 +44,12 @@ describe('scoreReading', () => {
     expect(r.finished).toBe(false);
   });
 
+  it('does not jump ahead to a later copy of the last word', () => {
+    const r = scoreReading('We ran to the park. The sun was hot. We sat by the tree.', say('we ran to the'));
+    expect(r.wordsAttempted).toBe(4);
+    expect(r.errors).toBe(0);
+  });
+
   it('treats repetitions and self-corrections as correct', () => {
     const r = scoreReading(passage, say('the cat cat sat on the mad mat it was a sunny day'));
     expect(r.errors).toBe(0);

@@ -36,7 +36,7 @@ export function useTryWord() {
   return { attempt, recording: rec.recording, busy, level: rec.level, error: rec.error };
 }
 
-export function WordCoach({ word, onClose }: { word: WordResult; onClose: () => void }) {
+export function WordCoach({ word, onClose, onWin }: { word: Pick<WordResult, 'display' | 'norm' | 'skills'>; onClose: () => void; onWin?: () => void }) {
   const chunks = chunkWord(word.norm);
   const tip = word.skills.map((s) => SKILLS[s]).find(Boolean)?.tip;
   const [view, setView] = useState<'hear' | 'break' | 'try'>('hear');
@@ -51,6 +51,7 @@ export function WordCoach({ word, onClose }: { word: WordResult; onClose: () => 
       onEnd: async () => {
         const r = await tryer.attempt(word.norm);
         setResult(r);
+        if (r === 'yes') onWin?.();
         speak(r === 'yes' ? 'You got it! Great job.' : r === 'close' ? 'So close! Listen and try one more time.' : `Let's listen again. ${clean}.`, { rate: 0.9 });
       },
     });

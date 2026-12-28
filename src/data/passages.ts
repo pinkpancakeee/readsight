@@ -13,6 +13,10 @@ export const GENRES: Record<Genre, { label: string; emoji: string }> = {
   poetry: { label: 'Poetry', emoji: '🎵' },
 };
 
+/** What a question checks: the big idea, a word's meaning, a detail in the text, or reading between the lines. */
+export type ChoiceKind = 'main' | 'vocab' | 'literal' | 'inference';
+export interface ChoiceQuestion { id: string; kind: ChoiceKind; prompt: string; answer: string; wrong: string[] }
+
 export interface Passage {
   id: string;
   title: string;
@@ -20,11 +24,14 @@ export interface Passage {
   genre: Genre;
   text: string;
   keyIdeas: { id: string; text: string; main?: boolean; keywords: string[] }[];
-  questions: { id: string; kind: 'literal' | 'inference'; prompt: string; accept: string[] }[];
+  questions: { id: string; kind: 'literal' | 'inference'; prompt: string; accept: string[]; /** a good answer, shown to the child afterwards */ model?: string }[];
+  /** Multiple-choice questions, answered with a tap. */
+  choices?: ChoiceQuestion[];
 }
 
 import { MORE_PASSAGES } from './morePassages';
 import { LIBRARY } from './library';
+import { CHECKS } from './checks';
 import { customPassages } from '../lib/customPassages';
 
 const CORE_PASSAGES: Passage[] = [
@@ -192,7 +199,10 @@ const CORE_PASSAGES: Passage[] = [
 ];
 
 /** All passages, sorted by grade then title. */
-export const PASSAGES: Passage[] = [...CORE_PASSAGES, ...MORE_PASSAGES, ...LIBRARY].sort((a, b) => a.grade - b.grade || a.title.localeCompare(b.title));
+export const PASSAGES: Passage[] = [...CORE_PASSAGES, ...MORE_PASSAGES, ...LIBRARY].map((p): Passage => {
+  const check = CHECKS[p.id];
+  return check ? { ...p, choices: check.choices, questions: p.questions.map((q, i) => ({ ...q, model: check.modelAnswers[i] })) } : p;
+}).sort((a, b) => a.grade - b.grade || a.title.localeCompare(b.title));
 
 export function wordCount(p: Passage): number {
   return p.text.split(/\s+/).filter(Boolean).length;

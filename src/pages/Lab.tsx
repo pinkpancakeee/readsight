@@ -5,7 +5,7 @@ import { ModelStatus } from '../components/ModelStatus';
 import { scoreReading, type FluencyResult, type SpokenWord } from '../lib/align';
 import { PASSAGES } from '../data/passages';
 import { tokenizePassage } from '../lib/text';
-import { download } from './ClassDashboard';
+import { download } from '../lib/download';
 
 interface Row { file: string; passageId: string; spoken: SpokenWord[]; fair: FluencyResult; strict: FluencyResult }
 

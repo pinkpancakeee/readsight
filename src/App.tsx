@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Home } from './pages/Home';
 import { StudentJoin } from './pages/StudentJoin';
@@ -5,12 +6,16 @@ import { ReadingSession } from './pages/ReadingSession';
 import { TeacherHome } from './pages/TeacherHome';
 import { ClassDashboard } from './pages/ClassDashboard';
 import { StudentDetail } from './pages/StudentDetail';
+import { NewProfile, EditCharacter } from './pages/ProfileMaker';
+import { StudentHome } from './pages/StudentHome';
+import { FamilyReport } from './pages/FamilyReport';
 import { Lab } from './pages/Lab';
 import { Library, PassageDetail } from './pages/Library';
 import { AddPassage } from './pages/AddPassage';
 
 function TopBar() {
   const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   if (pathname === '/') return null;
   return (
     <header className="top">
@@ -36,10 +41,14 @@ export function App() {
         <Route path="/" element={<Home />} />
         <Route path="/student" element={<StudentJoin />} />
         <Route path="/student/:code" element={<StudentJoin />} />
+        <Route path="/student/:code/new" element={<NewProfile />} />
+        <Route path="/me/:classId/:studentId" element={<StudentHome />} />
+        <Route path="/me/:classId/:studentId/character" element={<EditCharacter />} />
         <Route path="/read/:classId/:studentId" element={<ReadingSession />} />
         <Route path="/teacher" element={<TeacherHome />} />
         <Route path="/teacher/class/:classId" element={<ClassDashboard />} />
         <Route path="/teacher/class/:classId/student/:studentId" element={<StudentDetail />} />
+        <Route path="/teacher/class/:classId/student/:studentId/report" element={<FamilyReport />} />
         <Route path="/library" element={<Library />} />
         <Route path="/library/new" element={<AddPassage />} />
         <Route path="/library/edit/:id" element={<AddPassage />} />

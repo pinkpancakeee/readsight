@@ -64,7 +64,7 @@ export const GRADE_2 = [
     Penguins have thick feathers and a layer of fat to stay warm. Their black and white colors help them hide. From above, their black backs look like the dark sea. From below, their white bellies look like the bright sky.
     Penguins eat fish, squid, and tiny shrimp called krill. Many penguins live in huge groups. They huddle close together to share warmth.`,
     [['*Penguins are birds that swim instead of fly', 'penguin|swim|fly'], ['Wings work like flippers', 'flipper|wing'], ['Feathers and fat keep them warm', 'feather|fat|warm'], ['Their colors help them hide', 'color|hide|black|white'], ['They eat fish and krill', 'fish|krill|squid']],
-    [['What do penguins eat?', 'fish|squid|krill|shrimp'], ['Why do penguins huddle close together?', 'warm|cold']]),
+    [['What do penguins eat?', 'fish|squid|krill|shrimp'], ['Why do penguins huddle close together?', 'warm|warmth|cold']]),
 
   p('firefighters', 'A Day with Firefighters', 2, 'nonfiction', `
     Firefighters help keep people safe. They work at a fire station. Some firefighters stay at the station for a whole day and night. They eat, sleep, and train there.

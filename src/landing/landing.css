@@ -179,3 +179,8 @@
   .lp-grades { grid-template-columns: repeat(2, 1fr); }
 }
 .lp-genre.lp-own { background: #21182c; color: #fff; border-color: #21182c; }
+
+.lp-crew { display: flex; flex-wrap: wrap; gap: 18px; margin: 28px 0 10px; }
+.lp-crew .avatar { flex: 0 1 150px; min-width: 88px; height: auto; }
+.lp-three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.lp-three h3 { margin-top: 0; }

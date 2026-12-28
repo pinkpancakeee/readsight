@@ -7,21 +7,22 @@
  */
 import { isError, troubleWords, type FluencyResult } from './align';
 import { fluencyTarget, type Grade } from './benchmarks';
-import { fluencyOf, skillProfile, type StudentSummary } from './analytics';
+import { fluencyOf, skillProfile, understandingProfile, wordsToPractice, type StudentSummary, type UnderstandingKind, type UnderstandingStat } from './analytics';
 import type { ComprehensionResult } from './comprehension';
 import type { SkillId } from './phonics';
 import type { Group } from './triage';
-import type { ClassRoom, Session } from './store';
-import { GENRES, PASSAGES, passageById, type Passage } from '../data/passages';
+import { gradeOf, type ClassRoom, type Session, type Student } from './store';
+import { GENRES, PASSAGES, passageById, type Genre, type Passage } from '../data/passages';
 
 /* ---------------- Passage recommendations ---------------- */
 
 /**
  * Choose the next passage: step up a grade when the child reads accurately
  * and understands, step down when the text was too hard (under 90% accuracy),
- * otherwise stay. Prefer passages not read yet, and a new genre for variety.
+ * otherwise stay. Prefer passages not read yet, and switch genres for variety,
+ * coming back to the student's favorite every other time.
  */
-export function recommendNextPassage(classGrade: Grade, history: Session[]): Passage {
+export function recommendNextPassage(classGrade: Grade, history: Session[], favorite?: Genre): Passage {
   const read = new Set(history.map((s) => s.passageId));
   const last = history.at(-1);
   let grade: number = classGrade;
@@ -37,6 +38,10 @@ export function recommendNextPassage(classGrade: Grade, history: Session[]): Pas
   const pool = PASSAGES.filter((p) => p.grade === grade);
   const unread = pool.filter((p) => !read.has(p.id));
   const options = unread.length ? unread : pool;
+  if (favorite && favorite !== lastGenre) {
+    const fav = options.find((p) => p.genre === favorite);
+    if (fav) return fav;
+  }
   return options.find((p) => p.genre !== lastGenre) ?? options[0] ?? PASSAGES[0];
 }
 
@@ -48,7 +53,7 @@ export interface StudentSteps {
   next: Passage;
 }
 
-export function studentNextSteps(f: FluencyResult, c: ComprehensionResult, history: Session[], grade: Grade): StudentSteps {
+export function studentNextSteps(f: FluencyResult, c: ComprehensionResult, history: Session[], grade: Grade, favorite?: Genre): StudentSteps {
   const goals: StudentSteps['goals'] = [];
   const words = troubleWords(f).slice(0, 3).map((w) => w.norm);
   if (words.length) goals.push({ emoji: '💪', text: `Practice your words: ${words.join(', ')}.` });
@@ -71,7 +76,7 @@ export function studentNextSteps(f: FluencyResult, c: ComprehensionResult, histo
     const diff = f.wcpm - prev.wcpm;
     progress = diff > 0 ? `You read ${diff} more words per minute than last time!` : `You have finished ${history.length} reading checks. Keep going!`;
   }
-  return { progress, goals: goals.slice(0, 3), next: recommendNextPassage(grade, history) };
+  return { progress, goals: goals.slice(0, 3), next: recommendNextPassage(grade, history, favorite) };
 }
 
 /* ---------------- Adult next steps ---------------- */
@@ -93,6 +98,20 @@ export const SKILL_ACTIVITIES: Record<SkillId, string> = {
   contractions: 'Contraction match: match contractions to the two words they replace (don\'t = do not).',
   'irregular-words': 'Heart words: practice 3 tricky words on cards daily until they are read instantly.',
 };
+
+/** One concrete activity for each kind of understanding. */
+export const UNDERSTANDING_ACTIVITIES: Record<UnderstandingKind, string> = {
+  retell: 'Five-finger retell: who, where, what happened first, next, and last, one for each finger. Do it right after reading, with the page closed.',
+  main: 'Title swap: after reading, ask for a new title in five words or less, then ask "What in the story made you pick that?"',
+  literal: 'Point to it: ask a who, what or where question, then have the student find and read the sentence with the answer.',
+  inference: 'Clue plus me: "What did the story say? What do you already know? So what can you guess?" Do two of these per story.',
+  vocab: 'Word detective: cover the hard word, reread the sentence, and guess a word that fits. Then uncover it and compare.',
+};
+
+/** Kinds of understanding below 60% with enough answers to judge, weakest first. */
+export function weakUnderstanding(profile: UnderstandingStat[]): UnderstandingStat[] {
+  return profile.filter((u) => u.total >= 3 && u.pct < 0.6).sort((a, b) => a.pct - b.pct);
+}
 
 const GROUP_PLANS: Record<Group, { focus: string; activities: string[]; recheckDays: number }> = {
   'check-in': {
@@ -132,10 +151,20 @@ const GROUP_PLANS: Record<Group, { focus: string; activities: string[]; recheckD
   },
 };
 
+/** The class assignment if this student hasn't read it yet, else a passage picked for them. */
+export function nextPassageFor(cls: ClassRoom, student: Student | undefined, history: Session[]): Passage {
+  const assigned = cls.assignedPassageId ? passageById(cls.assignedPassageId) : undefined;
+  if (assigned && !history.some((h) => h.passageId === assigned.id)) return assigned;
+  return recommendNextPassage(gradeOf(cls, student), history, student?.favorite);
+}
+
 export interface AdultPlan {
   focus: string;
   activities: string[];
   skills: { skill: SkillId; label: string; activity: string; missed: number; seen: number }[];
+  understanding: { label: string; activity: string; right: number; total: number }[];
+  /** words to practice, most often missed first */
+  words: string[];
   missedIdeas: string[];
   next: Passage;
   recheckOn: Date;
@@ -147,14 +176,19 @@ export function adultPlan(sum: StudentSummary, cls: ClassRoom, now = new Date())
   const plan = GROUP_PLANS[sum.group];
   const skills = sum.group === 'on-track' ? [] : skillProfile(sum.sessions.slice(-3)).filter((s) => s.missed >= 2 && s.rate >= 0.15).slice(0, 2)
     .map((s) => ({ skill: s.skill, label: s.label, activity: SKILL_ACTIVITIES[s.skill], missed: s.missed, seen: s.seen }));
+  const understanding = weakUnderstanding(understandingProfile(sum.sessions.slice(-4))).slice(0, 2)
+    .map((u) => ({ label: u.label, activity: UNDERSTANDING_ACTIVITIES[u.kind], right: u.right, total: u.total }));
+  const words = wordsToPractice(sum.sessions, sum.student).slice(0, 8).map((w) => w.word);
   const missedIdeas = sum.latest.comprehension.ideas.filter((i) => !i.found).map((i) => i.text);
   const recheckOn = new Date(new Date(sum.latest.date).getTime() + plan.recheckDays * 864e5);
   return {
     focus: plan.focus,
     activities: plan.activities,
     skills,
+    understanding,
+    words,
     missedIdeas: sum.group === 'word-caller' || sum.group === 'check-in' ? missedIdeas : [],
-    next: cls.assignedPassageId ? passageById(cls.assignedPassageId) ?? recommendNextPassage(cls.grade, sum.sessions) : recommendNextPassage(cls.grade, sum.sessions),
+    next: nextPassageFor(cls, sum.student, sum.sessions),
     recheckOn,
     due: recheckOn <= now,
   };
@@ -173,6 +207,8 @@ export function weeklyPlan(sums: StudentSummary[], cls: ClassRoom, groups: { lab
   }
   const callers = sums.filter((s) => s.group === 'word-caller');
   if (callers.length) items.push({ kind: 'small-group', title: `Comprehension group: ${names(callers)}`, detail: 'Read a short passage together and stop after each paragraph to retell it in 10 words.' });
+  const weakest = weakUnderstanding(understandingProfile(sums.flatMap((s) => s.sessions.slice(-2))))[0];
+  if (weakest) items.push({ kind: 'whole-class', title: `Whole class: ${weakest.label.toLowerCase()} (${Math.round(weakest.pct * 100)}% right lately)`, detail: UNDERSTANDING_ACTIVITIES[weakest.kind] });
   if (trouble.length) items.push({ kind: 'whole-class', title: `Whole class: review ${trouble.map((t) => t.word).join(', ')}`, detail: '2 minutes on the board: read each word together, chunk it, and use it in a sentence.' });
   const ready = sums.filter((s) => s.group === 'on-track' && s.accuracy !== undefined && s.accuracy >= 0.97);
   if (ready.length) items.push({ kind: 'move-up', title: `Ready to move up: ${names(ready)}`, detail: 'Give them a harder passage or a new genre on their next check.' });

@@ -4,12 +4,12 @@
  * passage's key ideas. Otherwise this returns null and the rule-based scorer
  * is used. Only text is sent, never audio, and no student name.
  */
-import { combine, type ComprehensionResult } from './comprehension';
+import { combine, scoreChoices, type ComprehensionResult } from './comprehension';
 import type { Passage } from '../data/passages';
 
 const ENABLED = import.meta.env.VITE_AI_SCORING === 'on';
 
-export async function scoreComprehensionWithAi(passage: Passage, retell: string, answers: string[]): Promise<ComprehensionResult | null> {
+export async function scoreComprehensionWithAi(passage: Passage, retell: string, answers: string[], picks: string[] = []): Promise<ComprehensionResult | null> {
   if (!ENABLED) return null;
   try {
     const res = await fetch('/api/score-retell', {
@@ -30,9 +30,9 @@ export async function scoreComprehensionWithAi(passage: Passage, retell: string,
       return { id: k.id, text: k.text, main: !!k.main, found: !!hit?.found, evidence: hit?.evidence };
     });
     const questions = passage.questions.map((q, i) => ({
-      id: q.id, prompt: q.prompt, kind: q.kind, answer: answers[i] ?? '', correct: !!data.questions.find((x) => x.id === q.id)?.correct,
+      id: q.id, prompt: q.prompt, kind: q.kind, format: 'spoken' as const, model: q.model, answer: answers[i] ?? '', correct: !!data.questions.find((x) => x.id === q.id)?.correct,
     }));
-    return combine(ideas, questions, 'ai');
+    return combine(ideas, [...scoreChoices(passage, picks), ...questions], 'ai');
   } catch {
     return null;
   }

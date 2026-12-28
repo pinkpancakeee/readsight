@@ -53,7 +53,7 @@ export function similarity(a: string, b: string): number {
 
 /** Very small stemmer for matching retell keywords ("running" ~ "run"). */
 export function stem(word: string): string {
-  let w = normalizeWord(word).replace(/'s$/, '');
+  let w = normalizeWord(word).replace(/'s$/, '').replace(/ings$/, 'ing'); // "ducklings" ~ "duckling"
   if (w.length <= 3) return w;
   for (const suf of ['ingly', 'edly', 'ing', 'ied', 'ies', 'ed', 'es', 'ly', 's']) {
     if (w.endsWith(suf) && w.length - suf.length >= 3) {
